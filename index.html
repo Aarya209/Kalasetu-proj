@@ -11,45 +11,217 @@
      <link rel="stylesheet" href="css/components.css" />
 </head>
 <body>
-    <header class="navbar">
+  <header class="navbar">
   <div class="container nav-inner">
     <a href="index.html" class="logo">KalaSetu</a>
 
-    <ul class="nav-links">
-      <li><a href="index.html" class="active">Home</a></li>
-      <li><a href="pages/products.html">Shop All</a></li>
-      <li><a href="#categories">Categories</a></li>
-      <li><a href="#artisans">Artisans</a></li>
-      <li><a href="#about">About Us</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="#featured-products">Shop All</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#artisans">Artisans</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
 
     <div class="nav-actions">
-      <a href="pages/products.html" title="Search">Search</a>
-      <a href="pages/customer-dashboard.html">Cart (0)</a>
-      <a href="pages/auth.html" class="btn btn-primary">Login</a>
+      <a href="#featured-products">Search</a>
+      <a href="#featured-products">Cart (0)</a>
+      <a href="#contact" class="btn btn-primary">Login</a>
     </div>
   </div>
 </header>
-<section class="hero">
-  <div class="container hero-grid">
-    <div class="hero-content">
-      <span class="hero-tag">Connecting Hands, Preserving Heritage</span>
-      <h1>Discover the Beauty of Handmade India</h1>
-      <p>Explore unique handicrafts made with passion, creativity and traditional skills by local artisans.</p>
-      <div class="hero-buttons">
-        <a href="pages/products.html" class="btn btn-primary">Explore Handicrafts</a>
-        <a href="#artisans" class="btn btn-secondary">Meet Our Artisans</a>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="hero-tag">Connecting Hands, Preserving Heritage</span>
+        <h1>Discover the Beauty of Handmade India</h1>
+        <p>Explore unique handicrafts made with passion, creativity and traditional skills by local artisans.</p>
+        <div class="hero-buttons">
+          <a href="#featured-products" class="btn btn-primary">Explore Handicrafts</a>
+          <a href="#artisans" class="btn btn-secondary">Meet Our Artisans</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img
+          src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&amp;fit=crop&amp;w=900&amp;q=85"
+          alt="Handcrafted Indian pottery arranged in a traditional workshop"
+        />
+        <small>Timeless crafts, thoughtfully made</small>
       </div>
     </div>
+  </section>
 
-    <div class="hero-visual">
-      <div class="hero-visual-box">
-        Featured Craft Showcase<br />
-        <small style="font-family: var(--font-body); font-size: 13px; color: var(--dark-brown);">Add your hero craft photo here</small>
+  <section class="section" id="categories">
+    <div class="container">
+      <div class="section-heading">
+        <span class="section-tag">Explore the collection</span>
+        <h2>Featured Categories</h2>
+        <p>Discover treasured forms of Indian craftsmanship, from everyday essentials to timeless decor.</p>
       </div>
+
+      <div class="category-grid">
+        <a class="category-card" href="#featured-products">
+          <img src="https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Handcrafted ceramic pottery" />
+          <div class="category-card-content">
+            <h3>Pottery &amp; Ceramics</h3>
+            <span>Explore collection</span>
+          </div>
+        </a>
+
+        <a class="category-card" href="#featured-products">
+          <img src="https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Traditional woven textiles" />
+          <div class="category-card-content">
+            <h3>Handwoven Textiles</h3>
+            <span>Explore collection</span>
+          </div>
+        </a>
+
+        <a class="category-card" href="#featured-products">
+          <img src="https://images.unsplash.com/photo-1519710887728-d8c13c9fd94c?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Wooden handicraft decor" />
+          <div class="category-card-content">
+            <h3>Wooden Crafts</h3>
+            <span>Explore collection</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-products" id="featured-products">
+    <div class="container">
+      <div class="section-heading">
+        <span class="section-tag">Handpicked for you</span>
+        <h2>Featured Products</h2>
+        <p>Authentic, handcrafted pieces that bring heritage and warmth into your home.</p>
+      </div>
+
+      <div class="product-grid">
+        <article class="product-card">
+          <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Blue handmade terracotta vase" />
+          <div class="product-card-content">
+            <span class="product-category">Pottery</span>
+            <h3>Blue Terracotta Vase</h3>
+            <p class="product-price">₹1,850</p>
+            <a href="#contact" class="btn btn-secondary">Enquire</a>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <img src="https://images.unsplash.com/photo-1605774337664-7a846e9cdf17?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Handwoven natural fibre tote bag" />
+          <div class="product-card-content">
+            <span class="product-category">Textiles</span>
+            <h3>Handwoven Kosa Tote</h3>
+            <p class="product-price">₹1,250</p>
+            <a href="#contact" class="btn btn-secondary">Enquire</a>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <img src="https://images.unsplash.com/photo-1549497538-303791108f95?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Hand-carved wooden chair" />
+          <div class="product-card-content">
+            <span class="product-category">Woodwork</span>
+            <h3>Carved Wooden Stool</h3>
+            <p class="product-price">₹3,200</p>
+            <a href="#contact" class="btn btn-secondary">Enquire</a>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Decorative handcrafted brass lamp" />
+          <div class="product-card-content">
+            <span class="product-category">Metalwork</span>
+            <h3>Handcrafted Brass Lamp</h3>
+            <p class="product-price">₹2,750</p>
+            <a href="#contact" class="btn btn-secondary">Enquire</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="artisans">
+    <div class="container artisan-grid">
+      <div class="artisan-image">
+        <img src="https://images.unsplash.com/photo-1459156212016-c812468e2115?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Indian artisan working by hand" />
+      </div>
+      <div class="artisan-content">
+        <span class="section-tag">Meet the makers</span>
+        <h2>Meet Our Artisans</h2>
+        <p>Behind every KalaSetu piece is a skilled artisan carrying forward generations of knowledge, creativity and cultural identity.</p>
+        <p>We work directly with craftspeople across India, creating a transparent marketplace that celebrates their work and supports sustainable livelihoods.</p>
+        <a href="#about" class="btn btn-primary">Discover Their Stories</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-about" id="about">
+    <div class="container about-card">
+      <div class="section-heading">
+        <span class="section-tag">Our purpose</span>
+        <h2>About KalaSetu</h2>
+      </div>
+      <p>KalaSetu means a bridge between art and community. We connect discerning buyers with independent Indian artisans, preserving traditional skills while creating meaningful economic opportunities.</p>
+      <p>Every purchase honours human creativity, responsible making and the rich heritage woven into India's handicraft traditions.</p>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="container contact-grid">
+      <div class="contact-copy">
+        <span class="section-tag">Get in touch</span>
+        <h2>Connect with KalaSetu</h2>
+        <p>Questions about a craft, an artisan or a custom order? Our team would be happy to help.</p>
+        <ul class="contact-details">
+          <li>Email: <a href="mailto:hello@kalasetu.com">hello@kalasetu.com</a></li>
+          <li>Phone: <a href="tel:+919876543210">+91 98765 43210</a></li>
+          <li>Location: Jaipur, Rajasthan, India</li>
+        </ul>
+      </div>
+
+      <form class="contact-form">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required />
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="4" required></textarea>
+
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="index.html" class="logo">KalaSetu</a>
+      <p>Connecting hands, preserving heritage.</p>
+    </div>
+    <nav aria-label="Footer navigation">
+      <h2>Explore</h2>
+      <a href="#categories">Categories</a>
+      <a href="#featured-products">Featured Products</a>
+      <a href="#artisans">Artisans</a>
+      <a href="#about">About Us</a>
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      <a href="mailto:hello@kalasetu.com">hello@kalasetu.com</a>
+      <a href="tel:+919876543210">+91 98765 43210</a>
     </div>
   </div>
-</section>
+  <div class="container footer-bottom">
+    <p>&copy; 2026 KalaSetu. All rights reserved.</p>
+  </div>
+</footer>
 </body>
 </html>
