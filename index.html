@@ -27,8 +27,8 @@
     </nav>
 
     <div class="nav-actions">
-      <a href="#featured-products">Search</a>
-      <a href="#featured-products">Cart (0)</a>
+      <a href="#product-search" class="search-link">Search</a>
+      <a href="#featured-products" class="cart-link">Cart (0)</a>
       <a href="#contact" class="btn btn-primary">Login</a>
     </div>
   </div>
@@ -101,6 +101,12 @@
         <p>Authentic, handcrafted pieces that bring heritage and warmth into your home.</p>
       </div>
 
+      <div class="product-search">
+        <label for="product-search">Search products</label>
+        <input id="product-search" type="search" placeholder="Try pottery or textiles" />
+      </div>
+      <p class="search-empty" id="search-empty" hidden>No products match your search.</p>
+
       <div class="product-grid">
         <article class="product-card">
           <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Blue handmade terracotta vase" />
@@ -108,7 +114,7 @@
             <span class="product-category">Pottery</span>
             <h3>Blue Terracotta Vase</h3>
             <p class="product-price">₹1,850</p>
-            <a href="#contact" class="btn btn-secondary">Enquire</a>
+            <button type="button" class="btn btn-secondary add-to-cart">Add to Cart</button>
           </div>
         </article>
 
@@ -118,7 +124,7 @@
             <span class="product-category">Textiles</span>
             <h3>Handwoven Kosa Tote</h3>
             <p class="product-price">₹1,250</p>
-            <a href="#contact" class="btn btn-secondary">Enquire</a>
+            <button type="button" class="btn btn-secondary add-to-cart">Add to Cart</button>
           </div>
         </article>
 
@@ -128,7 +134,7 @@
             <span class="product-category">Woodwork</span>
             <h3>Carved Wooden Stool</h3>
             <p class="product-price">₹3,200</p>
-            <a href="#contact" class="btn btn-secondary">Enquire</a>
+            <button type="button" class="btn btn-secondary add-to-cart">Add to Cart</button>
           </div>
         </article>
 
@@ -138,7 +144,7 @@
             <span class="product-category">Metalwork</span>
             <h3>Handcrafted Brass Lamp</h3>
             <p class="product-price">₹2,750</p>
-            <a href="#contact" class="btn btn-secondary">Enquire</a>
+            <button type="button" class="btn btn-secondary add-to-cart">Add to Cart</button>
           </div>
         </article>
       </div>
@@ -195,6 +201,7 @@
         <textarea id="message" name="message" rows="4" required></textarea>
 
         <button type="submit" class="btn btn-primary">Send Message</button>
+        <p class="form-status" id="contact-status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -223,5 +230,6 @@
     <p>&copy; 2026 KalaSetu. All rights reserved.</p>
   </div>
 </footer>
+<script src="js/main.js"></script>
 </body>
 </html>
