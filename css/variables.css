@@ -1,0 +1,21 @@
+:root {
+  --terracotta: #A65336;
+  --cream: #F4E8D5;
+  --olive: #687653;
+  --dark-brown: #3D3029;
+  --white: #FFFFFF;
+
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'Poppins', sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: var(--cream);
+  color: var(--dark-brown);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+}
