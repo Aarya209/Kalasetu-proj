@@ -114,7 +114,7 @@
       <p class="search-empty" id="search-empty" hidden>No products match your search.</p>
 
       <div class="product-grid">
-        <article class="product-card">
+        <article class="product-card" tabindex="0" aria-label="View product details: Blue Terracotta Vase">
           <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Blue handmade terracotta vase" />
           <div class="product-card-content">
             <span class="product-category">Pottery</span>
@@ -124,7 +124,7 @@
           </div>
         </article>
 
-        <article class="product-card">
+        <article class="product-card" tabindex="0" aria-label="View product details: Handwoven Kosa Tote">
           <img src="https://images.unsplash.com/photo-1605774337664-7a846e9cdf17?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Handwoven natural fibre tote bag" />
           <div class="product-card-content">
             <span class="product-category">Textiles</span>
@@ -134,7 +134,7 @@
           </div>
         </article>
 
-        <article class="product-card">
+        <article class="product-card" tabindex="0" aria-label="View product details: Carved Wooden Stool">
           <img src="https://images.unsplash.com/photo-1549497538-303791108f95?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Hand-carved wooden chair" />
           <div class="product-card-content">
             <span class="product-category">Woodwork</span>
@@ -144,7 +144,7 @@
           </div>
         </article>
 
-        <article class="product-card">
+        <article class="product-card" tabindex="0" aria-label="View product details: Handcrafted Brass Lamp">
           <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Decorative handcrafted brass lamp" />
           <div class="product-card-content">
             <span class="product-category">Metalwork</span>
@@ -161,9 +161,14 @@
   <form id="artisan-product-form" class="artisan-product-form">
     <input type="text" id="artisan-title" placeholder="Product name (e.g., Hand-Painted Terracotta Planter)" required />
     <input type="text" id="artisan-name" placeholder="Your name &amp; region (e.g., Meera Devi, Kutch)" required />
+    <input type="text" id="artisan-origin" placeholder="e.g., Hand-thrown in Khurja using river clay" maxlength="160" />
     <input type="text" id="artisan-category" placeholder="Category (e.g., Pottery, Textiles)" required />
     <input type="number" id="artisan-price" placeholder="Price in ₹ (e.g., 1450)" min="1" required />
     <input type="file" id="artisan-photo" accept="image/*" required />
+    <label for="artisan-side-photo">Side View photo (optional)</label>
+    <input type="file" id="artisan-side-photo" accept="image/*" />
+    <label for="artisan-back-photo">Back View photo (optional)</label>
+    <input type="file" id="artisan-back-photo" accept="image/*" />
     <img id="artisan-photo-preview" alt="Selected craft preview" style="display:none; max-width:180px; border-radius:8px;" />
     <button type="submit" class="btn">Publish Craft to Showcase</button>
     <p id="artisan-upload-status" role="status"></p>
@@ -248,6 +253,27 @@
     <p>&copy; 2026 KalaSetu. All rights reserved.</p>
   </div>
 </footer>
+<dialog id="product-detail-modal" class="product-detail-modal" aria-labelledby="product-detail-title">
+  <div class="product-detail-panel">
+    <button type="button" class="product-detail-close" aria-label="Close product details">&times;</button>
+    <div class="product-detail-gallery">
+      <img id="product-detail-image" alt="" />
+      <div class="product-angle-buttons" role="group" aria-label="Product photo angle">
+        <button type="button" class="angle-btn active" data-angle="front">Front</button>
+        <button type="button" class="angle-btn" data-angle="side">Side</button>
+        <button type="button" class="angle-btn" data-angle="back">Back</button>
+      </div>
+    </div>
+    <div class="product-detail-info">
+      <span id="product-detail-category" class="product-category"></span>
+      <h2 id="product-detail-title"></h2>
+      <p id="product-detail-artisan" class="product-artisan" hidden></p>
+      <p id="product-detail-origin" class="product-origin" hidden></p>
+      <p id="product-detail-price" class="product-price"></p>
+      <button type="button" id="product-detail-add" class="btn btn-primary">Add to Cart</button>
+    </div>
+  </div>
+</dialog>
 <script src="js/main.js"></script>
 </body>
 </html>

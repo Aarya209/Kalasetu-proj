@@ -144,6 +144,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function addToCart(title, price) {
+    const existing = cart.find((item) => item.title === title);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ title, price, qty: 1 });
+    }
+    updateCartUI();
+  }
+
   if (cartLink) {
     cartLink.addEventListener("click", (event) => {
       event.preventDefault();
@@ -152,11 +162,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   cartClose.addEventListener("click", closeCart);
   cartOverlay.addEventListener("click", closeCart);
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeCart();
-    }
-  });
 
   const addButtons = document.querySelectorAll(".product-card .add-to-cart");
   addButtons.forEach((btn, index) => {
@@ -168,19 +173,149 @@ document.addEventListener("DOMContentLoaded", () => {
       const price = Number(priceText.replace(/[^\d.]/g, ""));
       const safePrice = Number.isFinite(price) && price >= 0 ? price : 0;
 
-      const existing = cart.find((item) => item.title === title);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({ title, price: safePrice, qty: 1 });
-      }
-
-      updateCartUI();
+      addToCart(title, safePrice);
       const originalText = btn.textContent;
       btn.textContent = "Added!";
       setTimeout(() => (btn.textContent = originalText), 1000);
     });
   });
+
+  const detailModal = document.querySelector("#product-detail-modal");
+  const detailImage = document.querySelector("#product-detail-image");
+  const detailTitle = document.querySelector("#product-detail-title");
+  const detailCategory = document.querySelector("#product-detail-category");
+  const detailArtisan = document.querySelector("#product-detail-artisan");
+  const detailOrigin = document.querySelector("#product-detail-origin");
+  const detailPrice = document.querySelector("#product-detail-price");
+  const detailAddButton = document.querySelector("#product-detail-add");
+  const detailCloseButton = document.querySelector(".product-detail-close");
+  const angleButtons = document.querySelectorAll(".angle-btn");
+  let selectedProduct = null;
+  let detailReturnFocus = null;
+  const dynamicProductDetails = new WeakMap();
+
+  function showProductAngle(angle) {
+    if (!selectedProduct || !detailImage) {
+      return;
+    }
+
+    const images = selectedProduct.images || {};
+    detailImage.src = images[angle] || selectedProduct.image;
+    detailImage.alt = `${selectedProduct.title} - ${angle} view`;
+    angleButtons.forEach((button) => {
+      const active = button.dataset.angle === angle;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function openProductDetails(product, trigger) {
+    if (!detailModal) {
+      return;
+    }
+    selectedProduct = product;
+    detailReturnFocus = trigger;
+    detailTitle.textContent = product.title;
+    detailCategory.textContent = product.category;
+    detailArtisan.textContent = product.artisan ? `By ${product.artisan}` : "";
+    detailArtisan.hidden = !product.artisan;
+    detailOrigin.textContent = product.origin || "";
+    detailOrigin.hidden = !product.origin;
+    detailPrice.textContent = `₹${product.price.toLocaleString("en-IN")}`;
+    showProductAngle("front");
+    detailModal.showModal();
+    document.body.classList.add("product-detail-open");
+  }
+
+  function productFromCard(card) {
+    const savedProduct = dynamicProductDetails.get(card);
+    if (savedProduct) {
+      return savedProduct;
+    }
+
+    const image = card.querySelector("img");
+    const imageUrl = image?.currentSrc || image?.src || "";
+    const priceText = card.querySelector(".product-price")?.textContent || "0";
+    const parsedPrice = Number(priceText.replace(/[^\d.]/g, ""));
+
+    return {
+      title: card.querySelector("h3")?.textContent.trim() || "Handcrafted product",
+      category: card.querySelector(".product-category")?.textContent.trim() || "",
+      artisan: card.querySelector(".product-artisan")?.textContent.replace(/^By\s*/, "").trim() || "",
+      origin: card.querySelector(".product-origin")?.textContent.trim() || "",
+      price: Number.isFinite(parsedPrice) ? parsedPrice : 0,
+      image: imageUrl,
+      images: { front: imageUrl, side: imageUrl, back: imageUrl },
+    };
+  }
+
+  angleButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      showProductAngle(button.dataset.angle || "front");
+    });
+  });
+
+  detailCloseButton?.addEventListener("click", () => detailModal.close());
+  detailModal?.addEventListener("click", (event) => {
+    if (event.target === detailModal) {
+      detailModal.close();
+    }
+  });
+  detailModal?.addEventListener("close", () => {
+    document.body.classList.remove("product-detail-open");
+    if (detailReturnFocus?.isConnected) {
+      detailReturnFocus.focus();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    if (detailModal?.open) {
+      event.preventDefault();
+      detailModal.close();
+      return;
+    }
+    closeCart();
+  });
+
+  detailAddButton?.addEventListener("click", () => {
+    if (!selectedProduct) {
+      return;
+    }
+    addToCart(selectedProduct.title, selectedProduct.price);
+    detailAddButton.textContent = "Added to Cart";
+    window.setTimeout(() => {
+      detailAddButton.textContent = "Add to Cart";
+    }, 1000);
+  });
+
+  const productGridForDetails = document.querySelector(".product-grid");
+  if (productGridForDetails) {
+    productGridForDetails.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element) ||
+          target.closest(".add-to-cart, .artisan-authenticity, a, input, button")) {
+        return;
+      }
+
+      const card = target.closest(".product-card");
+      if (card) {
+        openProductDetails(productFromCard(card), card);
+      }
+    });
+
+    productGridForDetails.addEventListener("keydown", (event) => {
+      const card = event.target instanceof Element
+        ? event.target.closest(".product-card")
+        : null;
+      if ((event.key !== "Enter" && event.key !== " ") || !card || event.target !== card) {
+        return;
+      }
+      event.preventDefault();
+      openProductDetails(productFromCard(card), card);
+    });
+  }
 
   const searchInput = document.querySelector("#product-search");
   let productCards = document.querySelectorAll(".product-card");
@@ -256,11 +391,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const artisanForm = document.querySelector("#artisan-product-form");
   const photoInput = document.querySelector("#artisan-photo");
+  const sidePhotoInput = document.querySelector("#artisan-side-photo");
+  const backPhotoInput = document.querySelector("#artisan-back-photo");
   const photoPreview = document.querySelector("#artisan-photo-preview");
   const uploadStatus = document.querySelector("#artisan-upload-status");
   const artisanStorageKey = "kalasetu_artisan_products";
   let artisanProducts = [];
-  let preparedImageDataUrl = "";
+  let preparedImages = { front: "", side: "", back: "" };
+  const imageLoadVersions = { front: 0, side: 0, back: 0 };
 
   try {
     const savedProducts = JSON.parse(localStorage.getItem(artisanStorageKey) || "[]");
@@ -273,7 +411,15 @@ document.addEventListener("DOMContentLoaded", () => {
         typeof product.image === "string" &&
         Number.isFinite(product.price) &&
         product.price > 0
-      );
+      ).map((product) => ({
+        ...product,
+        origin: typeof product.origin === "string" ? product.origin : "",
+        images: {
+          front: product.images?.front || product.image,
+          side: product.images?.side || product.images?.front || product.image,
+          back: product.images?.back || product.images?.front || product.image,
+        },
+      }));
     }
   } catch (error) {
     console.error("Could not load published KalaSetu products.", error);
@@ -293,6 +439,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function resizePhoto(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener("error", () => reject(new Error("Could not read the selected photo.")), { once: true });
+      reader.addEventListener("load", () => {
+        const image = new Image();
+        image.addEventListener("error", () => reject(new Error("Could not decode the selected photo.")), { once: true });
+        image.addEventListener("load", () => {
+          if (!image.width || !image.height) {
+            reject(new Error("The selected photo has invalid dimensions."));
+            return;
+          }
+          const maxDimension = 900;
+          const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+          const context = canvas.getContext("2d");
+          if (!context) {
+            reject(new Error("Your browser could not process this image."));
+            return;
+          }
+
+          context.fillStyle = "#FFFFFF";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          try {
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          } catch (error) {
+            reject(error);
+          }
+        }, { once: true });
+        image.src = reader.result;
+      }, { once: true });
+      reader.readAsDataURL(file);
+    });
+  }
+
   function addPublishedProduct(product) {
     const productGrid = document.querySelector(".product-grid");
     if (!productGrid) {
@@ -301,9 +485,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const card = document.createElement("article");
     card.className = "product-card artisan-submitted-card";
+    card.tabIndex = 0;
+    card.setAttribute("aria-label", `View product details: ${product.title}`);
+    dynamicProductDetails.set(card, product);
 
     const image = document.createElement("img");
-    image.src = product.image;
+    image.src = product.images?.front || product.image;
     image.alt = product.title;
 
     const content = document.createElement("div");
@@ -320,6 +507,28 @@ document.addEventListener("DOMContentLoaded", () => {
     artisan.className = "product-artisan";
     artisan.textContent = `By ${product.artisan}`;
 
+    if (product.origin) {
+      const origin = document.createElement("p");
+      origin.className = "product-origin";
+      origin.textContent = product.origin;
+      content.append(category, title, artisan, origin);
+    } else {
+      content.append(category, title, artisan);
+    }
+
+    const authenticity = document.createElement("details");
+    authenticity.className = "artisan-authenticity";
+
+    const authenticityBadge = document.createElement("summary");
+    authenticityBadge.textContent = "✦ 100% Hand-Finished";
+
+    const authenticityNote = document.createElement("p");
+    authenticityNote.textContent =
+      "Minor variations in glaze, weave, or grain are the mark of authentic handwork, not defects.";
+
+    authenticity.append(authenticityBadge, authenticityNote);
+    content.append(authenticity);
+
     const price = document.createElement("p");
     price.className = "product-price";
     price.textContent = `₹${product.price.toLocaleString("en-IN")}`;
@@ -329,99 +538,79 @@ document.addEventListener("DOMContentLoaded", () => {
     button.className = "btn btn-secondary add-to-cart";
     button.textContent = "Add to Cart";
     button.addEventListener("click", () => {
-      const existing = cart.find((item) => item.title === product.title);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          title: product.title,
-          price: product.price,
-          qty: 1,
-        });
-      }
-      updateCartUI();
+      addToCart(product.title, product.price);
       button.textContent = "Added!";
       setTimeout(() => (button.textContent = "Add to Cart"), 1000);
     });
 
-    content.append(category, title, artisan, price, button);
+    content.append(price, button);
     card.append(image, content);
     productGrid.append(card);
   }
 
-  if (photoInput && photoPreview) {
-    photoInput.addEventListener("change", () => {
-      const file = photoInput.files?.[0];
-      preparedImageDataUrl = "";
-      if (!file) {
+  const angleFileInputs = {
+    front: photoInput,
+    side: sidePhotoInput,
+    back: backPhotoInput,
+  };
+
+  Object.entries(angleFileInputs).forEach(([angle, input]) => {
+    if (!input) {
+      return;
+    }
+
+    input.addEventListener("change", async () => {
+      const version = ++imageLoadVersions[angle];
+      const file = input.files?.[0];
+      preparedImages[angle] = "";
+
+      if (angle === "front" && photoPreview) {
         photoPreview.removeAttribute("src");
         photoPreview.style.display = "none";
+      }
+
+      if (!file) {
         return;
       }
       if (!file.type.startsWith("image/")) {
-        photoPreview.removeAttribute("src");
-        photoPreview.style.display = "none";
+        input.value = "";
         if (uploadStatus) {
           uploadStatus.textContent = "Please select a valid image file.";
         }
         return;
       }
 
-      const reader = new FileReader();
-      reader.addEventListener("load", () => {
-        const image = new Image();
-        image.addEventListener("load", () => {
-          const maxDimension = 900;
-          const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(image.width * scale));
-          canvas.height = Math.max(1, Math.round(image.height * scale));
-          const context = canvas.getContext("2d");
-          if (!context) {
-            preparedImageDataUrl = "";
-            photoPreview.removeAttribute("src");
-            photoPreview.style.display = "none";
-            if (uploadStatus) {
-              uploadStatus.textContent = "Your browser could not process this image.";
-            }
-            return;
-          }
-          context.fillStyle = "#FFFFFF";
-          context.fillRect(0, 0, canvas.width, canvas.height);
-          context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-          preparedImageDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-          photoPreview.src = preparedImageDataUrl;
-          photoPreview.style.display = "block";
-          if (uploadStatus) {
-            uploadStatus.textContent = "Photo ready to publish.";
-          }
-        });
-        image.addEventListener("error", () => {
-          preparedImageDataUrl = "";
-          photoPreview.removeAttribute("src");
-          photoPreview.style.display = "none";
-          if (uploadStatus) {
-            uploadStatus.textContent = "The selected photo could not be processed.";
-          }
-        });
-        image.src = reader.result;
-      });
-      reader.addEventListener("error", () => {
-        photoPreview.removeAttribute("src");
-        photoPreview.style.display = "none";
-        if (uploadStatus) {
-          uploadStatus.textContent = "The selected photo could not be read. Please choose another image.";
+      try {
+        const resizedImage = await resizePhoto(file);
+        if (version !== imageLoadVersions[angle]) {
+          return;
         }
-      });
-      reader.readAsDataURL(file);
+        preparedImages[angle] = resizedImage;
+        if (angle === "front" && photoPreview) {
+          photoPreview.src = resizedImage;
+          photoPreview.style.display = "block";
+        }
+        if (uploadStatus) {
+          uploadStatus.textContent =
+            angle === "front" ? "Photo ready to publish." : `${angle} view photo ready.`;
+        }
+      } catch (error) {
+        if (version !== imageLoadVersions[angle]) {
+          return;
+        }
+        console.error(`Could not process the ${angle} product photo.`, error);
+        input.value = "";
+        if (uploadStatus) {
+          uploadStatus.textContent = "The selected photo could not be processed. Please choose another image.";
+        }
+      }
     });
-  }
+  });
 
   artisanProducts.forEach(addPublishedProduct);
 
   if (artisanForm) {
-    ["#artisan-title", "#artisan-name", "#artisan-category"].forEach((selector) => {
+    ["#artisan-title", "#artisan-name", "#artisan-origin", "#artisan-category"].forEach((selector) => {
       const input = artisanForm.querySelector(selector);
       input?.addEventListener("blur", () => {
         input.value = input.value.trim();
@@ -429,7 +618,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     artisanForm.addEventListener("reset", () => {
-      preparedImageDataUrl = "";
+      preparedImages = { front: "", side: "", back: "" };
+      Object.keys(imageLoadVersions).forEach((angle) => {
+        imageLoadVersions[angle] += 1;
+      });
       if (photoPreview) {
         photoPreview.removeAttribute("src");
         photoPreview.style.display = "none";
@@ -441,16 +633,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const titleInput = document.querySelector("#artisan-title");
       const nameInput = document.querySelector("#artisan-name");
+      const originInput = document.querySelector("#artisan-origin");
       const categoryInput = document.querySelector("#artisan-category");
       const priceInput = document.querySelector("#artisan-price");
       const photoFile = photoInput?.files?.[0];
       const title = titleInput?.value.trim() || "";
       const artisanName = nameInput?.value.trim() || "";
+      const origin = originInput?.value.trim() || "";
       const category = categoryInput?.value.trim() || "";
       const productPrice = Number(priceInput?.value);
 
       if (titleInput) titleInput.value = title;
       if (nameInput) nameInput.value = artisanName;
+      if (originInput) originInput.value = origin;
       if (categoryInput) categoryInput.value = category;
 
       if (!title) {
@@ -484,17 +679,29 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (!preparedImageDataUrl) {
-        uploadStatus.textContent = "Please wait for the photo preview to finish processing.";
+      if (!preparedImages.front) {
+        uploadStatus.textContent = "Please wait for the main photo to finish processing.";
+        return;
+      }
+
+      if ((sidePhotoInput?.files?.length && !preparedImages.side) ||
+          (backPhotoInput?.files?.length && !preparedImages.back)) {
+        uploadStatus.textContent = "Please wait for the selected angle photos to finish processing.";
         return;
       }
 
       const product = {
         title,
         artisan: artisanName,
+        origin,
         category,
         price: productPrice,
-        image: preparedImageDataUrl,
+        image: preparedImages.front,
+        images: {
+          front: preparedImages.front,
+          side: preparedImages.side || preparedImages.front,
+          back: preparedImages.back || preparedImages.front,
+        },
       };
 
       artisanProducts.push(product);
