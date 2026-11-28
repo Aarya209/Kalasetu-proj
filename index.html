@@ -83,7 +83,7 @@
         </a>
 
         <a class="category-card" href="#featured-products">
-          <img src="https://images.unsplash.com/photo-1519710887728-d8c13c9fd94c?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Wooden handicraft decor" />
+          <img src="https://images.unsplash.com/photo-1549497538-303791108f95?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Wooden handicraft decor" />
           <div class="category-card-content">
             <h3>Wooden Crafts</h3>
             <span>Explore collection</span>
@@ -92,7 +92,6 @@
       </div>
     </div>
   </section>
-
   <section class="section section-products" id="featured-products">
     <div class="container">
       <div class="section-heading">
@@ -104,6 +103,13 @@
       <div class="product-search">
         <label for="product-search">Search products</label>
         <input id="product-search" type="search" placeholder="Try pottery or textiles" />
+      </div>
+      <div class="category-filters" id="category-filters" role="group" aria-label="Filter crafts by category">
+        <button type="button" class="filter-btn active" data-category="all">All</button>
+        <button type="button" class="filter-btn" data-category="pottery">Pottery</button>
+        <button type="button" class="filter-btn" data-category="textiles">Textiles</button>
+        <button type="button" class="filter-btn" data-category="woodwork">Woodwork</button>
+        <button type="button" class="filter-btn" data-category="metalwork">Metalwork</button>
       </div>
       <p class="search-empty" id="search-empty" hidden>No products match your search.</p>
 
@@ -150,7 +156,19 @@
       </div>
     </div>
   </section>
-
+<section id="artisan-upload" class="artisan-upload-section">
+  <h2>Artisan Studio — List Your Handmade Product</h2>
+  <form id="artisan-product-form" class="artisan-product-form">
+    <input type="text" id="artisan-title" placeholder="Product name (e.g., Hand-Painted Terracotta Planter)" required />
+    <input type="text" id="artisan-name" placeholder="Your name &amp; region (e.g., Meera Devi, Kutch)" required />
+    <input type="text" id="artisan-category" placeholder="Category (e.g., Pottery, Textiles)" required />
+    <input type="number" id="artisan-price" placeholder="Price in ₹ (e.g., 1450)" min="1" required />
+    <input type="file" id="artisan-photo" accept="image/*" required />
+    <img id="artisan-photo-preview" alt="Selected craft preview" style="display:none; max-width:180px; border-radius:8px;" />
+    <button type="submit" class="btn">Publish Craft to Showcase</button>
+    <p id="artisan-upload-status" role="status"></p>
+  </form>
+</section>
   <section class="section" id="artisans">
     <div class="container artisan-grid">
       <div class="artisan-image">
