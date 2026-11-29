@@ -20,6 +20,8 @@ document.addEventListener("DOMContentLoaded", () => {
           title: item.title,
           price: item.price,
           qty: item.qty,
+          product_id: typeof item.product_id === "string" ? item.product_id : null,
+          artisan_name: typeof item.artisan_name === "string" ? item.artisan_name : "",
         }));
     }
   } catch (error) {
@@ -62,16 +64,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const checkoutItems = document.querySelector("#checkout-items");
   const checkoutTotal = document.querySelector("#checkout-total");
   const checkoutStatus = document.querySelector("#checkout-status");
+  const checkoutSubmitButton = checkoutForm?.querySelector('button[type="submit"]');
   const checkoutOpenButton = cartDrawer.querySelector(".cart-checkout-button");
   const checkoutCloseButtons = document.querySelectorAll(".checkout-close, .checkout-cancel");
+  let checkoutItemsToOrder = [];
+  let checkoutIsBuyNow = false;
 
-  function renderCheckoutSummary() {
+  function renderCheckoutSummary(items = cart) {
     if (!checkoutItems || !checkoutTotal) {
       return;
     }
 
     checkoutItems.replaceChildren();
-    cart.forEach((item) => {
+    items.forEach((item) => {
       const row = document.createElement("li");
       const title = document.createElement("span");
       title.textContent = `${item.title} × ${item.qty}`;
@@ -81,14 +86,14 @@ document.addEventListener("DOMContentLoaded", () => {
       checkoutItems.append(row);
     });
 
-    if (cart.length === 0) {
+    if (items.length === 0) {
       const empty = document.createElement("li");
       empty.className = "checkout-empty";
       empty.textContent = "Your cart is empty.";
       checkoutItems.append(empty);
     }
 
-    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
     checkoutTotal.textContent = `₹${total.toLocaleString("en-IN")}`;
     if (checkoutOpenButton) {
       checkoutOpenButton.disabled = cart.length === 0;
@@ -189,14 +194,108 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function addToCart(title, price) {
-    const existing = cart.find((item) => item.title === title);
+  function addToCart(title, price, productId = null, artisanName = "") {
+    const existing = cart.find((item) =>
+      item.title === title && (item.product_id || null) === (productId || null)
+    );
     if (existing) {
       existing.qty += 1;
     } else {
-      cart.push({ title, price, qty: 1 });
+      cart.push({
+        title,
+        price,
+        qty: 1,
+        product_id: productId || null,
+        artisan_name: artisanName,
+      });
     }
     updateCartUI();
+  }
+
+  function openCheckout(items, isBuyNow) {
+    if (!checkoutModal || !Array.isArray(items) || items.length === 0) {
+      if (checkoutStatus) {
+        checkoutStatus.textContent = "Add an item before proceeding to checkout.";
+      }
+      return;
+    }
+
+    checkoutItemsToOrder = items.map((item) => ({ ...item }));
+    checkoutIsBuyNow = isBuyNow;
+    if (checkoutStatus) {
+      checkoutStatus.textContent = "";
+    }
+    renderCheckoutSummary(checkoutItemsToOrder);
+    closeCart();
+    if (detailModal?.open) {
+      detailModal.close();
+    }
+    checkoutModal.showModal();
+    document.body.classList.add("checkout-open");
+  }
+
+  async function placeOrder(checkoutData, itemsToOrder) {
+    if (!supabaseClient) {
+      throw new Error("Supabase is not configured. Please try again later.");
+    }
+    if (!Array.isArray(itemsToOrder) || itemsToOrder.length === 0) {
+      throw new Error("There are no items to order.");
+    }
+
+    const totalAmount = itemsToOrder.reduce((total, item) => {
+      if (!Number.isFinite(item.price) || item.price < 0 ||
+          !Number.isInteger(item.qty) || item.qty < 1) {
+        throw new Error("An item in this order has invalid price or quantity.");
+      }
+      return total + item.price * item.qty;
+    }, 0);
+
+    const orderId = window.crypto?.randomUUID?.() ||
+      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
+        const random = Math.random() * 16 | 0;
+        const value = character === "x" ? random : (random & 0x3) | 0x8;
+        return value.toString(16);
+      });
+
+    const { error: orderError } = await supabaseClient
+      .from("orders")
+      .insert({
+        id: orderId,
+        customer_name: checkoutData.customerName,
+        customer_phone: checkoutData.customerPhone,
+        customer_email: checkoutData.customerEmail || null,
+        shipping_address: checkoutData.shippingAddress,
+        city: checkoutData.city,
+        state: checkoutData.state,
+        pincode: checkoutData.pincode,
+        payment_method: checkoutData.paymentMethod,
+        payment_status: "pending",
+        total_amount: totalAmount,
+      });
+
+    if (orderError) {
+      throw orderError;
+    }
+
+    const orderItems = itemsToOrder.map((item) => ({
+      order_id: orderId,
+      product_id: item.product_id || null,
+      product_title: item.title,
+      artisan_name: item.artisan_name || null,
+      unit_price: item.price,
+      quantity: item.qty,
+      line_total: item.price * item.qty,
+    }));
+
+    const { error: itemsError } = await supabaseClient
+      .from("order_items")
+      .insert(orderItems);
+
+    if (itemsError) {
+      throw new Error(`Order ${orderId} was created, but its items could not be saved: ${itemsError.message}`);
+    }
+
+    return { id: orderId, totalAmount };
   }
 
   if (cartLink) {
@@ -208,16 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
   cartClose.addEventListener("click", closeCart);
   cartOverlay.addEventListener("click", closeCart);
   checkoutOpenButton.addEventListener("click", () => {
-    if (!checkoutModal || cart.length === 0) {
-      return;
-    }
-    if (checkoutStatus) {
-      checkoutStatus.textContent = "";
-    }
-    renderCheckoutSummary();
-    closeCart();
-    checkoutModal.showModal();
-    document.body.classList.add("checkout-open");
+    openCheckout(cart, false);
   });
 
   checkoutCloseButtons.forEach((button) => {
@@ -231,19 +321,61 @@ document.addEventListener("DOMContentLoaded", () => {
   checkoutModal?.addEventListener("close", () => {
     document.body.classList.remove("checkout-open");
   });
-  checkoutForm?.addEventListener("submit", (event) => {
+  checkoutForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!checkoutForm.reportValidity()) {
+      return;
+    }
+
+    const formData = new FormData(checkoutForm);
+    const checkoutData = {
+      customerName: String(formData.get("name") || "").trim(),
+      customerPhone: String(formData.get("phone") || "").trim(),
+      customerEmail: String(formData.get("email") || "").trim(),
+      shippingAddress: String(formData.get("address") || "").trim(),
+      city: String(formData.get("city") || "").trim(),
+      state: String(formData.get("state") || "").trim(),
+      pincode: String(formData.get("postalCode") || "").trim(),
+      paymentMethod: String(formData.get("paymentMethod") || "cod"),
+    };
+
+    if (checkoutSubmitButton) {
+      checkoutSubmitButton.disabled = true;
+      checkoutSubmitButton.textContent = "Placing Order...";
+    }
     if (checkoutStatus) {
-      checkoutStatus.textContent =
-        "Checkout is a demo. Your order has not been submitted and no payment was processed.";
+      checkoutStatus.textContent = "Saving your order...";
+    }
+
+    try {
+      const order = await placeOrder(checkoutData, checkoutItemsToOrder);
+      if (!checkoutIsBuyNow) {
+        cart = [];
+        updateCartUI();
+      }
+      if (checkoutStatus) {
+        checkoutStatus.textContent =
+          `Order ${order.id} placed successfully. Total: ₹${order.totalAmount.toLocaleString("en-IN")}.`;
+      }
+      checkoutForm.reset();
+    } catch (error) {
+      console.error("Could not place KalaSetu order.", error);
+      if (checkoutStatus) {
+        checkoutStatus.textContent = error?.message || "Could not place your order. Please try again.";
+      }
+    } finally {
+      if (checkoutSubmitButton) {
+        checkoutSubmitButton.disabled = false;
+        checkoutSubmitButton.textContent = "Place Order";
+      }
     }
   });
 
   function bindAddToCartButton(btn, getProductData) {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
-      const { title, price } = getProductData();
-      addToCart(title, price);
+      const product = getProductData();
+      addToCart(product.title, product.price, product.id, product.artisan);
       const originalText = btn.textContent;
       btn.textContent = "Added!";
       setTimeout(() => (btn.textContent = originalText), 1000);
@@ -254,11 +386,10 @@ document.addEventListener("DOMContentLoaded", () => {
   addButtons.forEach((btn, index) => {
     bindAddToCartButton(btn, () => {
       const card = btn.closest(".product-card");
-      const title = card?.querySelector("h3")?.textContent.trim() || `Handicraft #${index + 1}`;
-      const priceText = card?.querySelector(".product-price")?.textContent || "0";
-      const price = Number(priceText.replace(/[^\d.]/g, ""));
-      const safePrice = Number.isFinite(price) && price >= 0 ? price : 0;
-      return { title, price: safePrice };
+      if (card) {
+        return productFromCard(card);
+      }
+      return { title: `Handicraft #${index + 1}`, price: 0 };
     });
   });
 
@@ -270,6 +401,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const detailOrigin = document.querySelector("#product-detail-origin");
   const detailPrice = document.querySelector("#product-detail-price");
   const detailAddButton = document.querySelector("#product-detail-add");
+  const detailBuyNowButton = document.querySelector("#product-detail-buy-now");
   const detailCloseButton = document.querySelector(".product-detail-close");
   const angleButtons = document.querySelectorAll(".angle-btn");
   let selectedProduct = null;
@@ -321,6 +453,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const parsedPrice = Number(priceText.replace(/[^\d.]/g, ""));
 
     return {
+      id: null,
       title: card.querySelector("h3")?.textContent.trim() || "Handcrafted product",
       category: card.querySelector(".product-category")?.textContent.trim() || "",
       artisan: card.querySelector(".product-artisan")?.textContent.replace(/^By\s*/, "").trim() || "",
@@ -365,19 +498,56 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!selectedProduct) {
       return;
     }
-    addToCart(selectedProduct.title, selectedProduct.price);
+    addToCart(
+      selectedProduct.title,
+      selectedProduct.price,
+      selectedProduct.id,
+      selectedProduct.artisan
+    );
     detailAddButton.textContent = "Added to Cart";
     window.setTimeout(() => {
       detailAddButton.textContent = "Add to Cart";
     }, 1000);
   });
 
+  detailBuyNowButton?.addEventListener("click", () => {
+    if (!selectedProduct) {
+      return;
+    }
+    openCheckout([{
+      title: selectedProduct.title,
+      price: selectedProduct.price,
+      qty: 1,
+      product_id: selectedProduct.id || null,
+      artisan_name: selectedProduct.artisan || "",
+    }], true);
+  });
+
   const productGridForDetails = document.querySelector(".product-grid");
   if (productGridForDetails) {
     productGridForDetails.addEventListener("click", (event) => {
       const target = event.target;
-      if (!(target instanceof Element) ||
-          target.closest(".add-to-cart, .artisan-authenticity, a, input, button")) {
+      if (!(target instanceof Element)) {
+        return;
+      }
+
+      const buyNowButton = target.closest(".buy-now");
+      if (buyNowButton) {
+        const card = buyNowButton.closest(".product-card");
+        if (card) {
+          const product = productFromCard(card);
+          openCheckout([{
+            title: product.title,
+            price: product.price,
+            qty: 1,
+            product_id: product.id || null,
+            artisan_name: product.artisan || "",
+          }], true);
+        }
+        return;
+      }
+
+      if (target.closest(".add-to-cart, .artisan-authenticity, a, input, button")) {
         return;
       }
 
@@ -657,9 +827,16 @@ document.addEventListener("DOMContentLoaded", () => {
     bindAddToCartButton(button, () => ({
       title: product.title,
       price: product.price,
+      id: product.id,
+      artisan: product.artisan,
     }));
 
-    content.append(price, button);
+    const buyNowButton = document.createElement("button");
+    buyNowButton.type = "button";
+    buyNowButton.className = "btn btn-primary buy-now";
+    buyNowButton.textContent = "Buy Now";
+
+    content.append(price, button, buyNowButton);
     card.append(image, content);
     productGrid.append(card);
   }
