@@ -1,4 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const supabaseClient = window.supabaseClient || null;
+  const PRODUCTS_TABLE = "products";
+  const IMAGES_BUCKET = "craft-images";
+
   let cart = [];
   try {
     const savedCart = JSON.parse(localStorage.getItem("kalasetu_cart") || "[]");
@@ -163,20 +167,26 @@ document.addEventListener("DOMContentLoaded", () => {
   cartClose.addEventListener("click", closeCart);
   cartOverlay.addEventListener("click", closeCart);
 
-  const addButtons = document.querySelectorAll(".product-card .add-to-cart");
-  addButtons.forEach((btn, index) => {
+  function bindAddToCartButton(btn, getProductData) {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
+      const { title, price } = getProductData();
+      addToCart(title, price);
+      const originalText = btn.textContent;
+      btn.textContent = "Added!";
+      setTimeout(() => (btn.textContent = originalText), 1000);
+    });
+  }
+
+  const addButtons = document.querySelectorAll(".product-card .add-to-cart");
+  addButtons.forEach((btn, index) => {
+    bindAddToCartButton(btn, () => {
       const card = btn.closest(".product-card");
       const title = card?.querySelector("h3")?.textContent.trim() || `Handicraft #${index + 1}`;
       const priceText = card?.querySelector(".product-price")?.textContent || "0";
       const price = Number(priceText.replace(/[^\d.]/g, ""));
       const safePrice = Number.isFinite(price) && price >= 0 ? price : 0;
-
-      addToCart(title, safePrice);
-      const originalText = btn.textContent;
-      btn.textContent = "Added!";
-      setTimeout(() => (btn.textContent = originalText), 1000);
+      return { title, price: safePrice };
     });
   });
 
@@ -221,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
     detailArtisan.hidden = !product.artisan;
     detailOrigin.textContent = product.origin || "";
     detailOrigin.hidden = !product.origin;
-    detailPrice.textContent = `₹${product.price.toLocaleString("en-IN")}`;
+    detailPrice.textContent = `₹${Number(product.price || 0).toLocaleString("en-IN")}`;
     showProductAngle("front");
     detailModal.showModal();
     document.body.classList.add("product-detail-open");
@@ -395,48 +405,30 @@ document.addEventListener("DOMContentLoaded", () => {
   const backPhotoInput = document.querySelector("#artisan-back-photo");
   const photoPreview = document.querySelector("#artisan-photo-preview");
   const uploadStatus = document.querySelector("#artisan-upload-status");
-  const artisanStorageKey = "kalasetu_artisan_products";
-  let artisanProducts = [];
+  const renderedSupabaseIds = new Set();
   let preparedImages = { front: "", side: "", back: "" };
   const imageLoadVersions = { front: 0, side: 0, back: 0 };
 
-  try {
-    const savedProducts = JSON.parse(localStorage.getItem(artisanStorageKey) || "[]");
-    if (Array.isArray(savedProducts)) {
-      artisanProducts = savedProducts.filter((product) =>
-        product &&
-        typeof product.title === "string" &&
-        typeof product.artisan === "string" &&
-        typeof product.category === "string" &&
-        typeof product.image === "string" &&
-        Number.isFinite(product.price) &&
-        product.price > 0
-      ).map((product) => ({
-        ...product,
-        origin: typeof product.origin === "string" ? product.origin : "",
-        images: {
-          front: product.images?.front || product.image,
-          side: product.images?.side || product.images?.front || product.image,
-          back: product.images?.back || product.images?.front || product.image,
-        },
-      }));
-    }
-  } catch (error) {
-    console.error("Could not load published KalaSetu products.", error);
-  }
+  function mapSupabaseProduct(row) {
+    const frontUrl = row.front_image_url || row.image_url || row.image || "";
+    const sideUrl = row.side_image_url || frontUrl;
+    const backUrl = row.back_image_url || frontUrl;
+    const parsedPrice = Number(row.price);
 
-  function saveArtisanProducts() {
-    try {
-      localStorage.setItem(artisanStorageKey, JSON.stringify(artisanProducts));
-      return true;
-    } catch (error) {
-      console.error("Could not save published KalaSetu products.", error);
-      if (uploadStatus) {
-        uploadStatus.textContent =
-          "The photo is too large to store in this browser. Please choose a smaller image.";
-      }
-      return false;
-    }
+    return {
+      id: row.id,
+      title: row.title || "Handcrafted product",
+      artisan: row.artisan_name || row.artisan || "",
+      origin: row.origin_story || row.origin || "",
+      category: row.category || "",
+      price: Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0,
+      image: frontUrl,
+      images: {
+        front: frontUrl,
+        side: sideUrl,
+        back: backUrl,
+      },
+    };
   }
 
   function resizePhoto(file) {
@@ -451,7 +443,7 @@ document.addEventListener("DOMContentLoaded", () => {
             reject(new Error("The selected photo has invalid dimensions."));
             return;
           }
-          const maxDimension = 900;
+          const maxDimension = 1200;
           const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
           const canvas = document.createElement("canvas");
           canvas.width = Math.max(1, Math.round(image.width * scale));
@@ -466,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
           context.fillRect(0, 0, canvas.width, canvas.height);
           context.drawImage(image, 0, 0, canvas.width, canvas.height);
           try {
-            resolve(canvas.toDataURL("image/jpeg", 0.82));
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
           } catch (error) {
             reject(error);
           }
@@ -477,7 +469,60 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function dataUrlToBlob(dataUrl) {
+    const [header, base64] = dataUrl.split(",");
+    const mimeMatch = header?.match(/data:(.*?);base64/);
+    const mimeType = mimeMatch?.[1] || "image/jpeg";
+    const binary = atob(base64 || "");
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mimeType });
+  }
+
+  async function uploadImageToBucket(dataUrl, angle) {
+    if (!dataUrl) {
+      return "";
+    }
+    if (!supabaseClient) {
+      throw new Error("Supabase client is not initialized.");
+    }
+
+    const blob = dataUrlToBlob(dataUrl);
+    const safeSlug = String(angle || "photo").replace(/[^a-z0-9_-]/gi, "_");
+    const filePath = `${Date.now()}-${safeSlug}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from(IMAGES_BUCKET)
+      .upload(filePath, blob, {
+        contentType: blob.type || "image/jpeg",
+        upsert: false,
+      });
+
+    if (uploadError) {
+      throw uploadError;
+    }
+
+    const { data: urlData } = supabaseClient.storage
+      .from(IMAGES_BUCKET)
+      .getPublicUrl(filePath);
+
+    if (!urlData?.publicUrl) {
+      throw new Error(`Could not resolve public URL for ${angle} image.`);
+    }
+
+    return urlData.publicUrl;
+  }
+
   function addPublishedProduct(product) {
+    if (product.id !== undefined && product.id !== null) {
+      if (renderedSupabaseIds.has(product.id)) {
+        return;
+      }
+      renderedSupabaseIds.add(product.id);
+    }
+
     const productGrid = document.querySelector(".product-grid");
     if (!productGrid) {
       return;
@@ -505,7 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const artisan = document.createElement("p");
     artisan.className = "product-artisan";
-    artisan.textContent = `By ${product.artisan}`;
+    artisan.textContent = product.artisan ? `By ${product.artisan}` : "";
 
     if (product.origin) {
       const origin = document.createElement("p");
@@ -531,21 +576,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const price = document.createElement("p");
     price.className = "product-price";
-    price.textContent = `₹${product.price.toLocaleString("en-IN")}`;
+    price.textContent = `₹${Number(product.price || 0).toLocaleString("en-IN")}`;
 
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn btn-secondary add-to-cart";
     button.textContent = "Add to Cart";
-    button.addEventListener("click", () => {
-      addToCart(product.title, product.price);
-      button.textContent = "Added!";
-      setTimeout(() => (button.textContent = "Add to Cart"), 1000);
-    });
+    bindAddToCartButton(button, () => ({
+      title: product.title,
+      price: product.price,
+    }));
 
     content.append(price, button);
     card.append(image, content);
     productGrid.append(card);
+  }
+
+  async function loadProductsFromSupabase() {
+    if (!supabaseClient) {
+      console.warn("Supabase client is not available; skipping remote product load.");
+      return;
+    }
+
+    try {
+      const { data, error } = await supabaseClient
+        .from(PRODUCTS_TABLE)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        throw error;
+      }
+
+      if (Array.isArray(data)) {
+        data.map(mapSupabaseProduct).forEach(addPublishedProduct);
+        applyProductSearch(searchInput?.value || "");
+      }
+    } catch (error) {
+      console.error("Could not load KalaSetu products from Supabase.", error);
+    }
   }
 
   const angleFileInputs = {
@@ -607,9 +676,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  artisanProducts.forEach(addPublishedProduct);
+  loadProductsFromSupabase();
 
   if (artisanForm) {
+    const submitButton = artisanForm.querySelector('button[type="submit"]');
+
     ["#artisan-title", "#artisan-name", "#artisan-origin", "#artisan-category"].forEach((selector) => {
       const input = artisanForm.querySelector(selector);
       input?.addEventListener("blur", () => {
@@ -628,7 +699,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    artisanForm.addEventListener("submit", (event) => {
+    artisanForm.addEventListener("submit", async (event) => {
       event.preventDefault();
 
       const titleInput = document.querySelector("#artisan-title");
@@ -690,37 +761,81 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const product = {
-        title,
-        artisan: artisanName,
-        origin,
-        category,
-        price: productPrice,
-        image: preparedImages.front,
-        images: {
-          front: preparedImages.front,
-          side: preparedImages.side || preparedImages.front,
-          back: preparedImages.back || preparedImages.front,
-        },
-      };
-
-      artisanProducts.push(product);
-      if (!saveArtisanProducts()) {
-        artisanProducts.pop();
+      if (!supabaseClient) {
+        if (uploadStatus) {
+          uploadStatus.textContent = "Supabase is not configured. Check your URL and publishable key in index.html.";
+        }
         return;
       }
-      addPublishedProduct(product);
-      if (searchInput?.value) {
-        applyProductSearch(searchInput.value);
+
+      if (submitButton) submitButton.disabled = true;
+      if (uploadStatus) {
+        uploadStatus.textContent = "Uploading photos and publishing to KalaSetu...";
       }
 
-      if (uploadStatus) {
-        uploadStatus.textContent = `${titleInput.value.trim()} was published to the showcase.`;
-      }
-      artisanForm.reset();
-      if (photoPreview) {
-        photoPreview.removeAttribute("src");
-        photoPreview.style.display = "none";
+      try {
+        const frontUrl = await uploadImageToBucket(preparedImages.front, "front");
+        const sideUrl = preparedImages.side
+          ? await uploadImageToBucket(preparedImages.side, "side")
+          : frontUrl;
+        const backUrl = preparedImages.back
+          ? await uploadImageToBucket(preparedImages.back, "back")
+          : frontUrl;
+
+        const { data: insertedRows, error: insertError } = await supabaseClient
+          .from(PRODUCTS_TABLE)
+          .insert([
+            {
+              title,
+              category,
+              price: productPrice,
+              artisan_name: artisanName,
+              origin_story: origin,
+              front_image_url: frontUrl,
+              side_image_url: sideUrl,
+              back_image_url: backUrl,
+            },
+          ])
+          .select();
+
+        if (insertError) {
+          throw insertError;
+        }
+
+        const insertedRow = Array.isArray(insertedRows) && insertedRows[0]
+          ? insertedRows[0]
+          : {
+              title,
+              category,
+              price: productPrice,
+              artisan_name: artisanName,
+              origin_story: origin,
+              front_image_url: frontUrl,
+              side_image_url: sideUrl,
+              back_image_url: backUrl,
+            };
+
+        const product = mapSupabaseProduct(insertedRow);
+        addPublishedProduct(product);
+        if (searchInput?.value) {
+          applyProductSearch(searchInput.value);
+        }
+
+        if (uploadStatus) {
+          uploadStatus.textContent = `${title} was published to the showcase.`;
+        }
+        artisanForm.reset();
+        if (photoPreview) {
+          photoPreview.removeAttribute("src");
+          photoPreview.style.display = "none";
+        }
+      } catch (error) {
+        console.error("Could not publish product to Supabase.", error);
+        if (uploadStatus) {
+          uploadStatus.textContent = error?.message || "Could not publish product. Please try again.";
+        }
+      } finally {
+        if (submitButton) submitButton.disabled = false;
       }
     });
   }
