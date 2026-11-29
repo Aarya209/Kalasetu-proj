@@ -5,9 +5,7 @@
 }
 
 /* Split-screen authentication */
-.auth-required > .navbar,
-.auth-required > main,
-.auth-required > .footer {
+.auth-required > .store-layout {
   display: none;
 }
 
@@ -16,6 +14,40 @@
 #artisan-studio-link[hidden],
 #auth-signout[hidden] {
   display: none !important;
+}
+
+html[lang="hi"] body,
+html[lang="mr"] body {
+  font-family: "Noto Sans Devanagari", var(--font-body);
+}
+
+html[lang="kn"] body {
+  font-family: "Noto Sans Kannada", var(--font-body);
+}
+
+html[lang="ml"] body {
+  font-family: "Noto Sans Malayalam", var(--font-body);
+}
+
+html[lang="hi"] h1,
+html[lang="hi"] h2,
+html[lang="hi"] h3,
+html[lang="mr"] h1,
+html[lang="mr"] h2,
+html[lang="mr"] h3 {
+  font-family: "Noto Serif Devanagari", var(--font-heading);
+}
+
+html[lang="kn"] h1,
+html[lang="kn"] h2,
+html[lang="kn"] h3 {
+  font-family: "Noto Serif Kannada", var(--font-heading);
+}
+
+html[lang="ml"] h1,
+html[lang="ml"] h2,
+html[lang="ml"] h3 {
+  font-family: "Noto Serif Malayalam", var(--font-heading);
 }
 
 .auth-screen {
@@ -152,6 +184,37 @@
   background:
     radial-gradient(ellipse at 92% 8%, rgba(231, 170, 85, 0.11), transparent 32%),
     var(--auth-paper);
+}
+
+.language-picker {
+  display: grid;
+  gap: 5px;
+  color: var(--dark-brown);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.auth-language-picker {
+  width: min(100%, 440px);
+  align-self: flex-end;
+  margin-bottom: 12px;
+}
+
+.language-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 34px 8px 11px;
+  border: 1px solid rgba(61, 48, 41, 0.2);
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: var(--dark-brown);
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-select:focus-visible {
+  outline: 3px solid var(--olive);
+  outline-offset: 2px;
 }
 
 .auth-card {
@@ -358,21 +421,39 @@
   font-size: 12px;
 }
 
-/* Navbar */
+/* Store layout and sidebar */
+.store-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.store-main {
+  min-width: 0;
+}
+
 .navbar {
   background-color: var(--cream);
-  border-bottom: 1px solid rgba(61, 48, 41, 0.12);
+  border-right: 1px solid rgba(61, 48, 41, 0.12);
   position: sticky;
   top: 0;
   z-index: 100;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
 }
 
 .nav-inner {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 76px;
-  gap: 20px;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  max-width: none;
+  height: 100%;
+  gap: 0;
+  margin: 0;
+  padding: 28px 20px;
 }
 
 .logo {
@@ -383,31 +464,73 @@
   text-decoration: none;
 }
 
+.nav-inner > .logo {
+  margin-bottom: 42px;
+}
+
 .nav-links {
   display: flex;
+  flex-direction: column;
   list-style: none;
-  gap: 24px;
+  gap: 4px;
   margin: 0;
   padding: 0;
 }
 
 .nav-links a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
   text-decoration: none;
   color: var(--dark-brown);
   font-size: 14px;
   font-weight: 500;
-  transition: color 0.2s;
+  transition: color 0.2s, background-color 0.2s;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
   color: var(--terracotta);
+  background-color: rgba(179, 91, 63, 0.1);
 }
 
 .nav-actions {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(61, 48, 41, 0.12);
+}
+
+.sidebar-language-picker {
+  margin-bottom: 4px;
+}
+
+.nav-actions a:not(.btn) {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--dark-brown);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.nav-actions a:not(.btn):hover {
+  color: var(--terracotta);
+  background-color: rgba(179, 91, 63, 0.1);
+}
+
+.nav-actions .auth-session-status {
+  padding: 4px 12px;
+}
+
+.nav-actions #auth-signout {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
 }
 
 /* Reusable Buttons */
@@ -508,22 +631,10 @@
   font-size: 22px;
 }
 
-/* Clean up Search & Cart links in navbar */
-.nav-actions a:not(.btn) {
-  text-decoration: none;
-  color: var(--dark-brown);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.nav-actions a:not(.btn):hover {
-  color: var(--terracotta);
-}
-
 /* Shared section styles */
 .section {
   padding: 88px 0;
-  scroll-margin-top: 76px;
+  scroll-margin-top: 24px;
 }
 
 .section-heading {
@@ -1526,12 +1637,29 @@ textarea:focus-visible {
     padding: 36px;
   }
 
-  .nav-inner {
+  .store-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar {
+    position: relative;
     height: auto;
-    min-height: 76px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(61, 48, 41, 0.12);
+  }
+
+  .nav-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
     flex-wrap: wrap;
-    padding-top: 14px;
-    padding-bottom: 14px;
+    gap: 12px;
+    padding: 14px 20px;
+  }
+
+  .nav-inner > .logo {
+    margin-bottom: 0;
   }
 
   .nav-inner nav {
@@ -1540,7 +1668,28 @@ textarea:focus-visible {
   }
 
   .nav-links {
-    justify-content: space-between;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px 8px;
+  }
+
+  .nav-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0;
+    margin-left: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .nav-actions a:not(.btn) {
+    padding: 8px 10px;
+  }
+
+  .nav-actions .auth-session-status {
+    padding: 4px;
   }
 
   .hero-grid,
@@ -1707,7 +1856,7 @@ textarea:focus-visible {
   }
 
   .nav-inner {
-    gap: 10px;
+    padding: 12px 18px;
   }
 
   .logo {
@@ -1715,26 +1864,39 @@ textarea:focus-visible {
   }
 
   .nav-actions {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+    margin-left: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(61, 48, 41, 0.12);
   }
 
   .nav-actions a:not(.btn) {
-    display: none;
-  }
-
-  .nav-actions .btn {
-    padding: 8px 12px;
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.65);
   }
 
   .nav-links {
-    justify-content: flex-start;
-    gap: 16px;
-    overflow-x: auto;
-    padding-bottom: 4px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 6px;
   }
 
   .nav-links a {
-    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .nav-actions .auth-session-status {
+    grid-column: 1 / -1;
+    padding: 4px;
+  }
+
+  .nav-actions #auth-signout {
+    grid-column: 1 / -1;
   }
 
   .section {

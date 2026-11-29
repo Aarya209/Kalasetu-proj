@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const artisanUploadSection = document.querySelector("#artisan-upload");
   const artisanStudioLink = document.querySelector("#artisan-studio-link");
   const authModeButtons = document.querySelectorAll(".auth-mode-button");
+  const primaryNavLinks = document.querySelectorAll(".nav-links a");
   let authMode = "signin";
   let currentAuthRole = "customer";
   let currentAuthUser = null;
@@ -73,6 +74,14 @@ document.addEventListener("DOMContentLoaded", () => {
       if (authStatus) {
         authStatus.textContent = "";
       }
+    });
+  });
+
+  primaryNavLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      primaryNavLinks.forEach((navLink) => {
+        navLink.classList.toggle("active", navLink === link);
+      });
     });
   });
 

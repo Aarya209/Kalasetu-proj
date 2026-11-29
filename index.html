@@ -6,106 +6,128 @@
   <title>KalaSetu | Connecting Hands, Preserving Heritage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&family=Noto+Serif+Kannada:wght@600;700&family=Noto+Serif+Malayalam:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/variables.css" />
      <link rel="stylesheet" href="css/components.css" />
 </head>
 <body class="auth-required">
-  <section id="auth-screen" class="auth-screen" aria-label="KalaSetu account access">
+  <section id="auth-screen" class="auth-screen" aria-label="KalaSetu account access" data-i18n-aria-label="auth.accessibleLabel">
     <div class="auth-visual">
       <img
         class="auth-visual-image"
         src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&amp;fit=crop&amp;w=1400&amp;q=90"
-        alt="Handcrafted pottery in a sunlit artisan studio"
+        alt="Handcrafted pottery in a sunlit artisan studio" data-i18n-alt="auth.visualAlt"
       />
       <div class="auth-visual-content">
-        <a href="#" class="auth-brand" aria-label="KalaSetu home">KalaSetu<span>®</span></a>
-        <p class="auth-visual-kicker">A living home for handmade India</p>
-        <h1>Made slowly.<br />Meant to stay.</h1>
-        <p class="auth-visual-copy">Meet the makers behind meaningful objects and bring a little more story into everyday life.</p>
+        <a href="#" class="auth-brand" aria-label="KalaSetu home" data-i18n-aria-label="auth.homeLabel">KalaSetu<span>®</span></a>
+        <p class="auth-visual-kicker" data-i18n="auth.tagline">A living home for handmade India</p>
+        <h1><span data-i18n="auth.madeSlowly">Made slowly.</span><br /><span data-i18n="auth.meantToStay">Meant to stay.</span></h1>
+        <p class="auth-visual-copy" data-i18n="auth.visualCopy">Meet the makers behind meaningful objects and bring a little more story into everyday life.</p>
         <div class="auth-visual-note">
           <span class="auth-note-mark">✦</span>
-          <span>Every craft carries a place, a person, and a way of seeing.</span>
+          <span data-i18n="auth.note">Every craft carries a place, a person, and a way of seeing.</span>
         </div>
       </div>
-      <span class="auth-image-credit">CRAFTED BY HAND · SHARED WITH HEART</span>
+      <span class="auth-image-credit" data-i18n="auth.imageCredit">CRAFTED BY HAND · SHARED WITH HEART</span>
     </div>
 
     <div class="auth-panel">
+      <label class="language-picker auth-language-picker">
+        <span data-i18n="language.label">Language</span>
+        <select class="language-select" data-language-select data-i18n-aria-label="language.select">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="kn">ಕನ್ನಡ</option>
+          <option value="ml">മലയാളം</option>
+          <option value="mr">मराठी</option>
+        </select>
+      </label>
       <div class="auth-card">
-        <p class="auth-eyebrow">WELCOME TO KALASETU</p>
-        <h2 id="auth-heading">Sign in to your account</h2>
-        <p class="auth-intro">Continue your journey with independent Indian artisans.</p>
+        <p class="auth-eyebrow" data-i18n="auth.welcome">WELCOME TO KALASETU</p>
+        <h2 id="auth-heading" data-i18n="auth.signinHeading">Sign in to your account</h2>
+        <p class="auth-intro" data-i18n="auth.intro">Continue your journey with independent Indian artisans.</p>
 
-        <div class="auth-mode-switch" role="group" aria-label="Choose sign-in or account creation">
-          <button type="button" class="auth-mode-button active" data-auth-mode="signin" aria-pressed="true">Sign In</button>
-          <button type="button" class="auth-mode-button" data-auth-mode="signup" aria-pressed="false">Create Account</button>
+        <div class="auth-mode-switch" role="group" aria-label="Choose sign-in or account creation" data-i18n-aria-label="auth.modeLabel">
+          <button type="button" class="auth-mode-button active" data-auth-mode="signin" aria-pressed="true" data-i18n="auth.signin">Sign In</button>
+          <button type="button" class="auth-mode-button" data-auth-mode="signup" aria-pressed="false" data-i18n="auth.createAccount">Create Account</button>
         </div>
 
         <form id="auth-form" class="auth-form">
         <fieldset class="auth-role-switch">
-          <legend>I’m joining as</legend>
+          <legend data-i18n="auth.joiningAs">I’m joining as</legend>
           <label class="auth-role-option">
             <input type="radio" name="auth-role" value="customer" checked />
             <span class="auth-role-icon" aria-hidden="true">◇</span>
-            <span><strong>Customer</strong><small>Discover and collect</small></span>
+            <span><strong data-i18n="auth.customer">Customer</strong><small data-i18n="auth.customerHint">Discover and collect</small></span>
           </label>
           <label class="auth-role-option">
             <input type="radio" name="auth-role" value="artisan" />
             <span class="auth-role-icon" aria-hidden="true">✦</span>
-            <span><strong>Artisan</strong><small>Share your craft</small></span>
+            <span><strong data-i18n="auth.artisan">Artisan</strong><small data-i18n="auth.artisanHint">Share your craft</small></span>
           </label>
         </fieldset>
 
-          <label for="auth-email">Email address</label>
-          <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
-          <label for="auth-password">Password</label>
-          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required />
-          <button id="auth-submit" type="submit" class="auth-submit-button">Sign In</button>
+          <label for="auth-email" data-i18n="form.email">Email address</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" data-i18n-placeholder="auth.emailPlaceholder" required />
+          <label for="auth-password" data-i18n="form.password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" data-i18n-placeholder="auth.passwordPlaceholder" required />
+          <button id="auth-submit" type="submit" class="auth-submit-button" data-i18n="auth.signin">Sign In</button>
           <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
         </form>
 
-        <p class="auth-footnote">Your role is saved to your KalaSetu account and can be changed by creating or signing into the other account.</p>
+        <p class="auth-footnote" data-i18n="auth.footnote">Your role is saved to your KalaSetu account and can be changed by creating or signing into the other account.</p>
       </div>
-      <p class="auth-panel-footer">A thoughtful marketplace for things made with care.</p>
+      <p class="auth-panel-footer" data-i18n="auth.panelFooter">A thoughtful marketplace for things made with care.</p>
     </div>
   </section>
 
-  <header class="navbar">
+  <div class="store-layout">
+  <aside class="navbar sidebar" aria-label="KalaSetu sidebar" data-i18n-aria-label="nav.sidebar">
   <div class="container nav-inner">
     <a href="index.html" class="logo">KalaSetu</a>
 
-    <nav aria-label="Primary navigation">
+      <nav aria-label="Primary navigation" data-i18n-aria-label="nav.primary">
       <ul class="nav-links">
-        <li><a href="index.html" class="active">Home</a></li>
-        <li><a href="#featured-products">Shop All</a></li>
-        <li><a href="#categories">Categories</a></li>
-        <li><a href="#artisan-upload" id="artisan-studio-link" hidden>Artisan Studio</a></li>
-        <li><a href="#artisans">Artisans</a></li>
-        <li><a href="#about">About Us</a></li>
-        <li><a href="#contact">Contact</a></li>
+          <li><a href="index.html" class="active" data-i18n="nav.home">Home</a></li>
+          <li><a href="#featured-products" data-i18n="nav.shop">Shop All</a></li>
+          <li><a href="#categories" data-i18n="nav.categories">Categories</a></li>
+          <li><a href="#artisan-upload" id="artisan-studio-link" data-i18n="nav.studio" hidden>Artisan Studio</a></li>
+          <li><a href="#artisans" data-i18n="nav.artisans">Artisans</a></li>
+          <li><a href="#about" data-i18n="nav.about">About Us</a></li>
+          <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
       </ul>
     </nav>
 
     <div class="nav-actions">
-      <a href="#product-search" class="search-link">Search</a>
-      <a href="#featured-products" class="cart-link">Cart (0)</a>
+        <label class="language-picker sidebar-language-picker">
+          <span data-i18n="language.label">Language</span>
+          <select class="language-select" data-language-select data-i18n-aria-label="language.select">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="ml">മലയാളം</option>
+            <option value="mr">मराठी</option>
+          </select>
+        </label>
+        <a href="#product-search" class="search-link" data-i18n="nav.search">Search</a>
+        <a href="#featured-products" class="cart-link" data-i18n="nav.cart">Cart (0)</a>
       <span id="auth-session-status" class="auth-session-status" aria-live="polite"></span>
-      <button type="button" id="auth-signout" class="btn btn-primary" hidden>Sign Out</button>
+        <button type="button" id="auth-signout" class="btn btn-primary" data-i18n="auth.signout" hidden>Sign Out</button>
     </div>
   </div>
-</header>
+</aside>
 
+<div class="store-main">
 <main>
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-content">
-        <span class="hero-tag">Connecting Hands, Preserving Heritage</span>
-        <h1>Discover the Beauty of Handmade India</h1>
-        <p>Explore unique handicrafts made with passion, creativity and traditional skills by local artisans.</p>
+        <span class="hero-tag" data-i18n="hero.tag">Connecting Hands, Preserving Heritage</span>
+        <h1 data-i18n="hero.title">Discover the Beauty of Handmade India</h1>
+        <p data-i18n="hero.copy">Explore unique handicrafts made with passion, creativity and traditional skills by local artisans.</p>
         <div class="hero-buttons">
-          <a href="#featured-products" class="btn btn-primary">Explore Handicrafts</a>
-          <a href="#artisans" class="btn btn-secondary">Meet Our Artisans</a>
+          <a href="#featured-products" class="btn btn-primary" data-i18n="hero.explore">Explore Handicrafts</a>
+          <a href="#artisans" class="btn btn-secondary" data-i18n="hero.meet">Meet Our Artisans</a>
         </div>
       </div>
 
@@ -114,7 +136,7 @@
           src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&amp;fit=crop&amp;w=900&amp;q=85"
           alt="Handcrafted Indian pottery arranged in a traditional workshop"
         />
-        <small>Timeless crafts, thoughtfully made</small>
+        <small data-i18n="hero.caption">Timeless crafts, thoughtfully made</small>
       </div>
     </div>
   </section>
@@ -122,33 +144,33 @@
   <section class="section" id="categories">
     <div class="container">
       <div class="section-heading">
-        <span class="section-tag">Explore the collection</span>
-        <h2>Featured Categories</h2>
-        <p>Discover treasured forms of Indian craftsmanship, from everyday essentials to timeless decor.</p>
+        <span class="section-tag" data-i18n="categories.tag">Explore the collection</span>
+        <h2 data-i18n="categories.title">Featured Categories</h2>
+        <p data-i18n="categories.copy">Discover treasured forms of Indian craftsmanship, from everyday essentials to timeless decor.</p>
       </div>
 
       <div class="category-grid">
-        <a class="category-card" href="#featured-products">
+        <a class="category-card" href="#featured-products" data-category="pottery">
           <img src="https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Handcrafted ceramic pottery" />
           <div class="category-card-content">
-            <h3>Pottery &amp; Ceramics</h3>
-            <span>Explore collection</span>
+            <h3 data-i18n="category.pottery">Pottery &amp; Ceramics</h3>
+            <span data-i18n="categories.explore">Explore collection</span>
           </div>
         </a>
 
-        <a class="category-card" href="#featured-products">
+        <a class="category-card" href="#featured-products" data-category="textiles">
           <img src="https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Traditional woven textiles" />
           <div class="category-card-content">
-            <h3>Handwoven Textiles</h3>
-            <span>Explore collection</span>
+            <h3 data-i18n="category.textiles">Handwoven Textiles</h3>
+            <span data-i18n="categories.explore">Explore collection</span>
           </div>
         </a>
 
-        <a class="category-card" href="#featured-products">
+        <a class="category-card" href="#featured-products" data-category="woodwork">
           <img src="https://images.unsplash.com/photo-1549497538-303791108f95?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Wooden handicraft decor" />
           <div class="category-card-content">
-            <h3>Wooden Crafts</h3>
-            <span>Explore collection</span>
+            <h3 data-i18n="category.woodwork">Wooden Crafts</h3>
+            <span data-i18n="categories.explore">Explore collection</span>
           </div>
         </a>
       </div>
@@ -157,23 +179,23 @@
   <section class="section section-products" id="featured-products">
     <div class="container">
       <div class="section-heading">
-        <span class="section-tag">Handpicked for you</span>
-        <h2>Featured Products</h2>
-        <p>Authentic, handcrafted pieces that bring heritage and warmth into your home.</p>
+        <span class="section-tag" data-i18n="products.tag">Handpicked for you</span>
+        <h2 data-i18n="products.title">Featured Products</h2>
+        <p data-i18n="products.copy">Authentic, handcrafted pieces that bring heritage and warmth into your home.</p>
       </div>
 
       <div class="product-search">
-        <label for="product-search">Search products</label>
-        <input id="product-search" type="search" placeholder="Try pottery or textiles" />
+        <label for="product-search" data-i18n="products.searchLabel">Search products</label>
+        <input id="product-search" type="search" placeholder="Try pottery or textiles" data-i18n-placeholder="products.searchPlaceholder" />
       </div>
-      <div class="category-filters" id="category-filters" role="group" aria-label="Filter crafts by category">
-        <button type="button" class="filter-btn active" data-category="all">All</button>
-        <button type="button" class="filter-btn" data-category="pottery">Pottery</button>
-        <button type="button" class="filter-btn" data-category="textiles">Textiles</button>
-        <button type="button" class="filter-btn" data-category="woodwork">Woodwork</button>
-        <button type="button" class="filter-btn" data-category="metalwork">Metalwork</button>
+      <div class="category-filters" id="category-filters" role="group" aria-label="Filter crafts by category" data-i18n-aria-label="products.filterLabel">
+        <button type="button" class="filter-btn active" data-category="all" data-i18n="filter.all">All</button>
+        <button type="button" class="filter-btn" data-category="pottery" data-i18n="filter.pottery">Pottery</button>
+        <button type="button" class="filter-btn" data-category="textiles" data-i18n="filter.textiles">Textiles</button>
+        <button type="button" class="filter-btn" data-category="woodwork" data-i18n="filter.woodwork">Woodwork</button>
+        <button type="button" class="filter-btn" data-category="metalwork" data-i18n="filter.metalwork">Metalwork</button>
       </div>
-      <p class="search-empty" id="search-empty" hidden>No products match your search.</p>
+      <p class="search-empty" id="search-empty" data-i18n="products.empty" hidden>No products match your search.</p>
 
       <div class="product-grid">
         <article class="product-card" tabindex="0" aria-label="View product details: Blue Terracotta Vase">
@@ -182,8 +204,8 @@
             <span class="product-category">Pottery</span>
             <h3>Blue Terracotta Vase</h3>
             <p class="product-price">₹1,850</p>
-            <button type="button" class="btn btn-secondary add-to-cart">Add to Cart</button>
-            <button type="button" class="btn btn-primary buy-now">Buy Now</button>
+            <button type="button" class="btn btn-secondary add-to-cart" data-i18n="product.add">Add to Cart</button>
+            <button type="button" class="btn btn-primary buy-now" data-i18n="product.buy">Buy Now</button>
           </div>
         </article>
 
@@ -193,8 +215,8 @@
             <span class="product-category">Textiles</span>
             <h3>Handwoven Kosa Tote</h3>
             <p class="product-price">₹1,250</p>
-            <button type="button" class="btn btn-secondary add-to-cart">Add to Cart</button>
-            <button type="button" class="btn btn-primary buy-now">Buy Now</button>
+            <button type="button" class="btn btn-secondary add-to-cart" data-i18n="product.add">Add to Cart</button>
+            <button type="button" class="btn btn-primary buy-now" data-i18n="product.buy">Buy Now</button>
           </div>
         </article>
 
@@ -204,8 +226,8 @@
             <span class="product-category">Woodwork</span>
             <h3>Carved Wooden Stool</h3>
             <p class="product-price">₹3,200</p>
-            <button type="button" class="btn btn-secondary add-to-cart">Add to Cart</button>
-            <button type="button" class="btn btn-primary buy-now">Buy Now</button>
+            <button type="button" class="btn btn-secondary add-to-cart" data-i18n="product.add">Add to Cart</button>
+            <button type="button" class="btn btn-primary buy-now" data-i18n="product.buy">Buy Now</button>
           </div>
         </article>
 
@@ -215,28 +237,29 @@
             <span class="product-category">Metalwork</span>
             <h3>Handcrafted Brass Lamp</h3>
             <p class="product-price">₹2,750</p>
-            <button type="button" class="btn btn-secondary add-to-cart">Add to Cart</button>
-            <button type="button" class="btn btn-primary buy-now">Buy Now</button>
+            <button type="button" class="btn btn-secondary add-to-cart" data-i18n="product.add">Add to Cart</button>
+            <button type="button" class="btn btn-primary buy-now" data-i18n="product.buy">Buy Now</button>
           </div>
         </article>
       </div>
     </div>
   </section>
 <section id="artisan-upload" class="artisan-upload-section">
-  <h2>Artisan Studio — List Your Handmade Product</h2>
+  <h2 data-i18n="artisan.title">Artisan Studio — List Your Handmade Product</h2>
   <form id="artisan-product-form" class="artisan-product-form">
-    <input type="text" id="artisan-title" placeholder="Product name (e.g., Hand-Painted Terracotta Planter)" required />
-    <input type="text" id="artisan-name" placeholder="Your name &amp; region (e.g., Meera Devi, Kutch)" required />
-    <input type="text" id="artisan-origin" placeholder="e.g., Hand-thrown in Khurja using river clay" maxlength="160" />
-    <input type="text" id="artisan-category" placeholder="Category (e.g., Pottery, Textiles)" required />
-    <input type="number" id="artisan-price" placeholder="Price in ₹ (e.g., 1450)" min="1" required />
+    <input type="text" id="artisan-title" placeholder="Product name (e.g., Hand-Painted Terracotta Planter)" data-i18n-placeholder="artisan.productPlaceholder" required />
+    <input type="text" id="artisan-name" placeholder="Your name &amp; region (e.g., Meera Devi, Kutch)" data-i18n-placeholder="artisan.namePlaceholder" required />
+    <input type="text" id="artisan-origin" placeholder="e.g., Hand-thrown in Khurja using river clay" data-i18n-placeholder="artisan.originPlaceholder" maxlength="160" />
+    <input type="text" id="artisan-category" placeholder="Category (e.g., Pottery, Textiles)" data-i18n-placeholder="artisan.categoryPlaceholder" required />
+    <input type="number" id="artisan-price" placeholder="Price in ₹ (e.g., 1450)" data-i18n-placeholder="artisan.pricePlaceholder" min="1" required />
     <input type="file" id="artisan-photo" accept="image/*" required />
-    <label for="artisan-side-photo">Side View photo (optional)</label>
+    <label for="artisan-photo" data-i18n="artisan.mainPhoto">Main photo</label>
+    <label for="artisan-side-photo" data-i18n="artisan.sidePhoto">Side View photo (optional)</label>
     <input type="file" id="artisan-side-photo" accept="image/*" />
-    <label for="artisan-back-photo">Back View photo (optional)</label>
+    <label for="artisan-back-photo" data-i18n="artisan.backPhoto">Back View photo (optional)</label>
     <input type="file" id="artisan-back-photo" accept="image/*" />
-    <img id="artisan-photo-preview" alt="Selected craft preview" style="display:none; max-width:180px; border-radius:8px;" />
-    <button type="submit" class="btn">Publish Craft to Showcase</button>
+    <img id="artisan-photo-preview" alt="Selected craft preview" data-i18n-alt="artisan.previewAlt" style="display:none; max-width:180px; border-radius:8px;" />
+    <button type="submit" class="btn" data-i18n="artisan.publish">Publish Craft to Showcase</button>
     <p id="artisan-upload-status" role="status"></p>
   </form>
 </section>
@@ -246,11 +269,11 @@
         <img src="https://images.unsplash.com/photo-1459156212016-c812468e2115?auto=format&amp;fit=crop&amp;w=900&amp;q=85" alt="Indian artisan working by hand" />
       </div>
       <div class="artisan-content">
-        <span class="section-tag">Meet the makers</span>
-        <h2>Meet Our Artisans</h2>
-        <p>Behind every KalaSetu piece is a skilled artisan carrying forward generations of knowledge, creativity and cultural identity.</p>
-        <p>We work directly with craftspeople across India, creating a transparent marketplace that celebrates their work and supports sustainable livelihoods.</p>
-        <a href="#about" class="btn btn-primary">Discover Their Stories</a>
+        <span class="section-tag" data-i18n="artisans.tag">Meet the makers</span>
+        <h2 data-i18n="artisans.title">Meet Our Artisans</h2>
+        <p data-i18n="artisans.copy1">Behind every KalaSetu piece is a skilled artisan carrying forward generations of knowledge, creativity and cultural identity.</p>
+        <p data-i18n="artisans.copy2">We work directly with craftspeople across India, creating a transparent marketplace that celebrates their work and supports sustainable livelihoods.</p>
+        <a href="#about" class="btn btn-primary" data-i18n="artisans.button">Discover Their Stories</a>
       </div>
     </div>
   </section>
@@ -258,20 +281,20 @@
   <section class="section section-about" id="about">
     <div class="container about-card">
       <div class="section-heading">
-        <span class="section-tag">Our purpose</span>
-        <h2>About KalaSetu</h2>
+        <span class="section-tag" data-i18n="about.tag">Our purpose</span>
+        <h2 data-i18n="about.title">About KalaSetu</h2>
       </div>
-      <p>KalaSetu means a bridge between art and community. We connect discerning buyers with independent Indian artisans, preserving traditional skills while creating meaningful economic opportunities.</p>
-      <p>Every purchase honours human creativity, responsible making and the rich heritage woven into India's handicraft traditions.</p>
+      <p data-i18n="about.copy1">KalaSetu means a bridge between art and community. We connect discerning buyers with independent Indian artisans, preserving traditional skills while creating meaningful economic opportunities.</p>
+      <p data-i18n="about.copy2">Every purchase honours human creativity, responsible making and the rich heritage woven into India's handicraft traditions.</p>
     </div>
   </section>
 
   <section class="section" id="contact">
     <div class="container contact-grid">
       <div class="contact-copy">
-        <span class="section-tag">Get in touch</span>
-        <h2>Connect with KalaSetu</h2>
-        <p>Questions about a craft, an artisan or a custom order? Our team would be happy to help.</p>
+        <span class="section-tag" data-i18n="contact.tag">Get in touch</span>
+        <h2 data-i18n="contact.title">Connect with KalaSetu</h2>
+        <p data-i18n="contact.copy">Questions about a craft, an artisan or a custom order? Our team would be happy to help.</p>
         <ul class="contact-details">
           <li>Email: <a href="mailto:hello@kalasetu.com">hello@kalasetu.com</a></li>
           <li>Phone: <a href="tel:+919876543210">+91 98765 43210</a></li>
@@ -280,16 +303,16 @@
       </div>
 
       <form class="contact-form">
-        <label for="name">Name</label>
+        <label for="name" data-i18n="form.name">Name</label>
         <input id="name" name="name" type="text" autocomplete="name" required />
 
-        <label for="email">Email</label>
+        <label for="email" data-i18n="form.email">Email</label>
         <input id="email" name="email" type="email" autocomplete="email" required />
 
-        <label for="message">Message</label>
+        <label for="message" data-i18n="form.message">Message</label>
         <textarea id="message" name="message" rows="4" required></textarea>
 
-        <button type="submit" class="btn btn-primary">Send Message</button>
+        <button type="submit" class="btn btn-primary" data-i18n="contact.send">Send Message</button>
         <p class="form-status" id="contact-status" aria-live="polite"></p>
       </form>
     </div>
@@ -300,34 +323,36 @@
   <div class="container footer-grid">
     <div>
       <a href="index.html" class="logo">KalaSetu</a>
-      <p>Connecting hands, preserving heritage.</p>
+      <p data-i18n="footer.tagline">Connecting hands, preserving heritage.</p>
     </div>
-    <nav aria-label="Footer navigation">
-      <h2>Explore</h2>
-      <a href="#categories">Categories</a>
-      <a href="#featured-products">Featured Products</a>
-      <a href="#artisans">Artisans</a>
-      <a href="#about">About Us</a>
+    <nav aria-label="Footer navigation" data-i18n-aria-label="footer.navigation">
+      <h2 data-i18n="footer.explore">Explore</h2>
+      <a href="#categories" data-i18n="nav.categories">Categories</a>
+      <a href="#featured-products" data-i18n="footer.products">Featured Products</a>
+      <a href="#artisans" data-i18n="nav.artisans">Artisans</a>
+      <a href="#about" data-i18n="nav.about">About Us</a>
     </nav>
     <div>
-      <h2>Contact</h2>
+      <h2 data-i18n="nav.contact">Contact</h2>
       <a href="mailto:hello@kalasetu.com">hello@kalasetu.com</a>
       <a href="tel:+919876543210">+91 98765 43210</a>
     </div>
   </div>
   <div class="container footer-bottom">
-    <p>&copy; 2026 KalaSetu. All rights reserved.</p>
+    <p data-i18n="footer.copyright">&copy; 2026 KalaSetu. All rights reserved.</p>
   </div>
 </footer>
+</div>
+</div>
 <dialog id="product-detail-modal" class="product-detail-modal" aria-labelledby="product-detail-title">
   <div class="product-detail-panel">
-    <button type="button" class="product-detail-close" aria-label="Close product details">&times;</button>
+    <button type="button" class="product-detail-close" aria-label="Close product details" data-i18n-aria-label="product.close">&times;</button>
     <div class="product-detail-gallery">
       <img id="product-detail-image" alt="" />
-      <div class="product-angle-buttons" role="group" aria-label="Product photo angle">
-        <button type="button" class="angle-btn active" data-angle="front">Front</button>
-        <button type="button" class="angle-btn" data-angle="side">Side</button>
-        <button type="button" class="angle-btn" data-angle="back">Back</button>
+      <div class="product-angle-buttons" role="group" aria-label="Product photo angle" data-i18n-aria-label="product.angleLabel">
+        <button type="button" class="angle-btn active" data-angle="front" data-i18n="product.front">Front</button>
+        <button type="button" class="angle-btn" data-angle="side" data-i18n="product.side">Side</button>
+        <button type="button" class="angle-btn" data-angle="back" data-i18n="product.back">Back</button>
       </div>
     </div>
     <div class="product-detail-info">
@@ -336,8 +361,8 @@
       <p id="product-detail-artisan" class="product-artisan" hidden></p>
       <p id="product-detail-origin" class="product-origin" hidden></p>
       <p id="product-detail-price" class="product-price"></p>
-      <button type="button" id="product-detail-add" class="btn btn-primary">Add to Cart</button>
-      <button type="button" id="product-detail-buy-now" class="btn btn-secondary buy-now">Buy Now</button>
+      <button type="button" id="product-detail-add" class="btn btn-primary" data-i18n="product.add">Add to Cart</button>
+      <button type="button" id="product-detail-buy-now" class="btn btn-secondary buy-now" data-i18n="product.buy">Buy Now</button>
     </div>
   </div>
 </dialog>
@@ -346,66 +371,66 @@
     <form id="checkout-form" class="checkout-form">
       <header class="checkout-header">
         <div>
-          <span class="section-tag">KalaSetu checkout</span>
-          <h2 id="checkout-title">Delivery details</h2>
+          <span class="section-tag" data-i18n="checkout.brand">KalaSetu checkout</span>
+          <h2 id="checkout-title" data-i18n="checkout.title">Delivery details</h2>
         </div>
-        <button type="button" class="checkout-close" aria-label="Close checkout">&times;</button>
+        <button type="button" class="checkout-close" aria-label="Close checkout" data-i18n-aria-label="checkout.close">&times;</button>
       </header>
 
       <div class="checkout-fields">
-        <label for="checkout-name">Customer name</label>
+        <label for="checkout-name" data-i18n="checkout.customerName">Customer name</label>
         <input id="checkout-name" name="name" type="text" autocomplete="name" required />
 
-        <label for="checkout-phone">Phone</label>
+        <label for="checkout-phone" data-i18n="form.phone">Phone</label>
         <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" required />
 
-        <label for="checkout-email">Email <span>(optional)</span></label>
+        <label for="checkout-email"><span data-i18n="form.email">Email</span> <span data-i18n="form.optional">(optional)</span></label>
         <input id="checkout-email" name="email" type="email" autocomplete="email" />
 
-        <label for="checkout-address">Delivery address</label>
+        <label for="checkout-address" data-i18n="checkout.address">Delivery address</label>
         <textarea id="checkout-address" name="address" rows="3" autocomplete="street-address" required></textarea>
 
         <div class="checkout-location-fields">
           <div>
-            <label for="checkout-city">City</label>
+            <label for="checkout-city" data-i18n="form.city">City</label>
             <input id="checkout-city" name="city" type="text" autocomplete="address-level2" required />
           </div>
           <div>
-            <label for="checkout-state">State</label>
+            <label for="checkout-state" data-i18n="form.state">State</label>
             <input id="checkout-state" name="state" type="text" autocomplete="address-level1" required />
           </div>
           <div>
-            <label for="checkout-pin">PIN code</label>
+            <label for="checkout-pin" data-i18n="form.pin">PIN code</label>
             <input id="checkout-pin" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" maxlength="6" required />
           </div>
         </div>
 
         <fieldset class="checkout-payment">
-          <legend>Payment method</legend>
+          <legend data-i18n="checkout.paymentMethod">Payment method</legend>
           <label>
             <input type="radio" name="paymentMethod" value="cod" checked />
-            Cash on Delivery
+            <span data-i18n="checkout.cod">Cash on Delivery</span>
           </label>
           <label>
             <input type="radio" name="paymentMethod" value="demo-online" />
-            Demo UPI / Online
+            <span data-i18n="checkout.online">Demo UPI / Online</span>
           </label>
         </fieldset>
       </div>
 
       <aside class="checkout-order-summary" aria-labelledby="checkout-summary-title">
-        <h3 id="checkout-summary-title">Order summary</h3>
+        <h3 id="checkout-summary-title" data-i18n="checkout.summary">Order summary</h3>
         <ul id="checkout-items" class="checkout-items"></ul>
         <p class="checkout-total">
-          <span>Total</span>
+          <span data-i18n="cart.total">Total</span>
           <strong id="checkout-total">₹0</strong>
         </p>
         <p id="checkout-status" class="checkout-status" role="status" aria-live="polite"></p>
       </aside>
 
       <div class="checkout-actions">
-        <button type="button" class="btn btn-secondary checkout-cancel">Cancel</button>
-        <button type="submit" class="btn btn-primary">Place Order</button>
+        <button type="button" class="btn btn-secondary checkout-cancel" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" data-i18n="checkout.placeOrder">Place Order</button>
       </div>
     </form>
   </div>
