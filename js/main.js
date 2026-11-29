@@ -45,8 +45,11 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="cart-items"></div>
     <div class="cart-drawer-footer">
-      <span>Total</span>
-      <span class="cart-total">₹0</span>
+      <div class="cart-total-row">
+        <span>Total</span>
+        <span class="cart-total">₹0</span>
+      </div>
+      <button type="button" class="btn btn-primary cart-checkout-button">Proceed to Checkout</button>
     </div>
   `;
   document.body.append(cartOverlay, cartDrawer);
@@ -54,6 +57,43 @@ document.addEventListener("DOMContentLoaded", () => {
   const cartItems = cartDrawer.querySelector(".cart-items");
   const cartTotal = cartDrawer.querySelector(".cart-total");
   const cartClose = cartDrawer.querySelector(".cart-close");
+  const checkoutModal = document.querySelector("#checkout-modal");
+  const checkoutForm = document.querySelector("#checkout-form");
+  const checkoutItems = document.querySelector("#checkout-items");
+  const checkoutTotal = document.querySelector("#checkout-total");
+  const checkoutStatus = document.querySelector("#checkout-status");
+  const checkoutOpenButton = cartDrawer.querySelector(".cart-checkout-button");
+  const checkoutCloseButtons = document.querySelectorAll(".checkout-close, .checkout-cancel");
+
+  function renderCheckoutSummary() {
+    if (!checkoutItems || !checkoutTotal) {
+      return;
+    }
+
+    checkoutItems.replaceChildren();
+    cart.forEach((item) => {
+      const row = document.createElement("li");
+      const title = document.createElement("span");
+      title.textContent = `${item.title} × ${item.qty}`;
+      const amount = document.createElement("strong");
+      amount.textContent = `₹${(item.price * item.qty).toLocaleString("en-IN")}`;
+      row.append(title, amount);
+      checkoutItems.append(row);
+    });
+
+    if (cart.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "checkout-empty";
+      empty.textContent = "Your cart is empty.";
+      checkoutItems.append(empty);
+    }
+
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    checkoutTotal.textContent = `₹${total.toLocaleString("en-IN")}`;
+    if (checkoutOpenButton) {
+      checkoutOpenButton.disabled = cart.length === 0;
+    }
+  }
 
   function closeCart() {
     cartDrawer.classList.remove("is-open");
@@ -133,6 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     cartTotal.textContent = `₹${total.toLocaleString("en-IN")}`;
+    renderCheckoutSummary();
   }
 
   function updateCartUI() {
@@ -166,6 +207,37 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   cartClose.addEventListener("click", closeCart);
   cartOverlay.addEventListener("click", closeCart);
+  checkoutOpenButton.addEventListener("click", () => {
+    if (!checkoutModal || cart.length === 0) {
+      return;
+    }
+    if (checkoutStatus) {
+      checkoutStatus.textContent = "";
+    }
+    renderCheckoutSummary();
+    closeCart();
+    checkoutModal.showModal();
+    document.body.classList.add("checkout-open");
+  });
+
+  checkoutCloseButtons.forEach((button) => {
+    button.addEventListener("click", () => checkoutModal?.close());
+  });
+  checkoutModal?.addEventListener("click", (event) => {
+    if (event.target === checkoutModal) {
+      checkoutModal.close();
+    }
+  });
+  checkoutModal?.addEventListener("close", () => {
+    document.body.classList.remove("checkout-open");
+  });
+  checkoutForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (checkoutStatus) {
+      checkoutStatus.textContent =
+        "Checkout is a demo. Your order has not been submitted and no payment was processed.";
+    }
+  });
 
   function bindAddToCartButton(btn, getProductData) {
     btn.addEventListener("click", (e) => {

@@ -274,6 +274,75 @@
     </div>
   </div>
 </dialog>
+<dialog id="checkout-modal" class="checkout-modal" aria-labelledby="checkout-title">
+  <div class="checkout-panel">
+    <form id="checkout-form" class="checkout-form">
+      <header class="checkout-header">
+        <div>
+          <span class="section-tag">KalaSetu checkout</span>
+          <h2 id="checkout-title">Delivery details</h2>
+        </div>
+        <button type="button" class="checkout-close" aria-label="Close checkout">&times;</button>
+      </header>
+
+      <div class="checkout-fields">
+        <label for="checkout-name">Customer name</label>
+        <input id="checkout-name" name="name" type="text" autocomplete="name" required />
+
+        <label for="checkout-phone">Phone</label>
+        <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" required />
+
+        <label for="checkout-email">Email <span>(optional)</span></label>
+        <input id="checkout-email" name="email" type="email" autocomplete="email" />
+
+        <label for="checkout-address">Delivery address</label>
+        <textarea id="checkout-address" name="address" rows="3" autocomplete="street-address" required></textarea>
+
+        <div class="checkout-location-fields">
+          <div>
+            <label for="checkout-city">City</label>
+            <input id="checkout-city" name="city" type="text" autocomplete="address-level2" required />
+          </div>
+          <div>
+            <label for="checkout-state">State</label>
+            <input id="checkout-state" name="state" type="text" autocomplete="address-level1" required />
+          </div>
+          <div>
+            <label for="checkout-pin">PIN code</label>
+            <input id="checkout-pin" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" maxlength="6" required />
+          </div>
+        </div>
+
+        <fieldset class="checkout-payment">
+          <legend>Payment method</legend>
+          <label>
+            <input type="radio" name="paymentMethod" value="cod" checked />
+            Cash on Delivery
+          </label>
+          <label>
+            <input type="radio" name="paymentMethod" value="demo-online" />
+            Demo UPI / Online
+          </label>
+        </fieldset>
+      </div>
+
+      <aside class="checkout-order-summary" aria-labelledby="checkout-summary-title">
+        <h3 id="checkout-summary-title">Order summary</h3>
+        <ul id="checkout-items" class="checkout-items"></ul>
+        <p class="checkout-total">
+          <span>Total</span>
+          <strong id="checkout-total">₹0</strong>
+        </p>
+        <p id="checkout-status" class="checkout-status" role="status" aria-live="polite"></p>
+      </aside>
+
+      <div class="checkout-actions">
+        <button type="button" class="btn btn-secondary checkout-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Place Order</button>
+      </div>
+    </form>
+  </div>
+</dialog>
 <!-- Supabase JS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
