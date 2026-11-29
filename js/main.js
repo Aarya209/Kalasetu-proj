@@ -2,6 +2,204 @@ document.addEventListener("DOMContentLoaded", () => {
   const supabaseClient = window.supabaseClient || null;
   const PRODUCTS_TABLE = "products";
   const IMAGES_BUCKET = "craft-images";
+  const authScreen = document.querySelector("#auth-screen");
+  const authForm = document.querySelector("#auth-form");
+  const authEmail = document.querySelector("#auth-email");
+  const authPassword = document.querySelector("#auth-password");
+  const authSubmit = document.querySelector("#auth-submit");
+  const authStatus = document.querySelector("#auth-status");
+  const authSessionStatus = document.querySelector("#auth-session-status");
+  const authSignOut = document.querySelector("#auth-signout");
+  const artisanUploadSection = document.querySelector("#artisan-upload");
+  const artisanStudioLink = document.querySelector("#artisan-studio-link");
+  const authModeButtons = document.querySelectorAll(".auth-mode-button");
+  let authMode = "signin";
+  let currentAuthRole = "customer";
+  let currentAuthUser = null;
+
+  function getAuthRole(user) {
+    return user?.user_metadata?.role === "artisan" ? "artisan" : "customer";
+  }
+
+  function applyAuthSession(session) {
+    currentAuthUser = session?.user || null;
+    currentAuthRole = getAuthRole(currentAuthUser);
+    const signedIn = Boolean(currentAuthUser);
+
+    document.body.classList.toggle("auth-required", !signedIn);
+    if (authScreen) {
+      authScreen.hidden = signedIn;
+    }
+    if (artisanUploadSection) {
+      artisanUploadSection.hidden = !signedIn || currentAuthRole !== "artisan";
+    }
+    if (artisanStudioLink) {
+      artisanStudioLink.hidden = !signedIn || currentAuthRole !== "artisan";
+    }
+    if (authSignOut) {
+      authSignOut.hidden = !signedIn;
+    }
+    if (authSessionStatus) {
+      authSessionStatus.textContent = signedIn
+        ? `${currentAuthRole === "artisan" ? "Artisan" : "Customer"} account`
+        : "";
+    }
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode === "signup" ? "signup" : "signin";
+    const creatingAccount = authMode === "signup";
+    const heading = document.querySelector("#auth-heading");
+
+    if (heading) {
+      heading.textContent = creatingAccount ? "Create your account" : "Sign in to your account";
+    }
+    if (authPassword) {
+      authPassword.autocomplete = creatingAccount ? "new-password" : "current-password";
+    }
+    if (authSubmit) {
+      authSubmit.textContent = creatingAccount ? "Create Account" : "Sign In";
+    }
+    authModeButtons.forEach((button) => {
+      const active = button.dataset.authMode === authMode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  authModeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      setAuthMode(button.dataset.authMode);
+      if (authStatus) {
+        authStatus.textContent = "";
+      }
+    });
+  });
+
+  authForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = authEmail?.value.trim() || "";
+    const password = authPassword?.value || "";
+    const selectedRole = authForm.querySelector('input[name="auth-role"]:checked')?.value === "artisan"
+      ? "artisan"
+      : "customer";
+
+    if (!supabaseClient) {
+      if (authStatus) {
+        authStatus.textContent = "Authentication is unavailable. Check your Supabase configuration.";
+      }
+      return;
+    }
+
+    if (authSubmit) {
+      authSubmit.disabled = true;
+      authSubmit.textContent = authMode === "signup" ? "Creating account..." : "Signing in...";
+    }
+    if (authStatus) {
+      authStatus.textContent = "";
+    }
+
+    try {
+      if (authMode === "signup") {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { role: selectedRole },
+          },
+        });
+        if (error) {
+          throw error;
+        }
+
+        if (data.session) {
+          applyAuthSession(data.session);
+        } else if (authStatus) {
+          authStatus.textContent =
+            "Account created. Check your email to confirm it, then sign in.";
+          setAuthMode("signin");
+        }
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) {
+          throw error;
+        }
+
+        if (data.session) {
+          const accountRole = getAuthRole(data.user || data.session.user);
+          applyAuthSession(data.session);
+          if (accountRole !== selectedRole && authSessionStatus) {
+            authSessionStatus.textContent =
+              `${accountRole === "artisan" ? "Artisan" : "Customer"} account · role is set on the account`;
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Supabase authentication failed.", error);
+      if (authStatus) {
+        authStatus.textContent = error?.message || "Could not authenticate. Please try again.";
+      }
+    } finally {
+      if (authSubmit) {
+        authSubmit.disabled = false;
+        authSubmit.textContent = authMode === "signup" ? "Create Account" : "Sign In";
+      }
+    }
+  });
+
+  authSignOut?.addEventListener("click", async () => {
+    if (!supabaseClient) {
+      return;
+    }
+    authSignOut.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        throw error;
+      }
+      applyAuthSession(null);
+      if (authStatus) {
+        authStatus.textContent = "You have signed out.";
+      }
+    } catch (error) {
+      console.error("Supabase sign-out failed.", error);
+      if (authSessionStatus) {
+        authSessionStatus.textContent = error?.message || "Could not sign out.";
+      }
+    } finally {
+      authSignOut.disabled = false;
+    }
+  });
+
+  if (supabaseClient?.auth) {
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      applyAuthSession(session);
+    });
+
+    supabaseClient.auth.getSession()
+      .then(({ data, error }) => {
+        if (error) {
+          throw error;
+        }
+        applyAuthSession(data.session);
+      })
+      .catch((error) => {
+        console.error("Could not restore the Supabase session.", error);
+        applyAuthSession(null);
+        if (authStatus) {
+          authStatus.textContent =
+            error?.message || "Could not restore your session. Please sign in again.";
+        }
+      });
+  } else {
+    applyAuthSession(null);
+    if (authStatus) {
+      authStatus.textContent = "Authentication is unavailable. Check your Supabase configuration.";
+    }
+  }
 
   let cart = [];
   try {
@@ -950,6 +1148,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     artisanForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      if (!currentAuthUser || currentAuthRole !== "artisan") {
+        if (uploadStatus) {
+          uploadStatus.textContent = "Sign in with an artisan account to publish products.";
+        }
+        return;
+      }
 
       const titleInput = document.querySelector("#artisan-title");
       const nameInput = document.querySelector("#artisan-name");

@@ -10,7 +10,67 @@
   <link rel="stylesheet" href="css/variables.css" />
      <link rel="stylesheet" href="css/components.css" />
 </head>
-<body>
+<body class="auth-required">
+  <section id="auth-screen" class="auth-screen" aria-label="KalaSetu account access">
+    <div class="auth-visual">
+      <img
+        class="auth-visual-image"
+        src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&amp;fit=crop&amp;w=1400&amp;q=90"
+        alt="Handcrafted pottery in a sunlit artisan studio"
+      />
+      <div class="auth-visual-content">
+        <a href="#" class="auth-brand" aria-label="KalaSetu home">KalaSetu<span>®</span></a>
+        <p class="auth-visual-kicker">A living home for handmade India</p>
+        <h1>Made slowly.<br />Meant to stay.</h1>
+        <p class="auth-visual-copy">Meet the makers behind meaningful objects and bring a little more story into everyday life.</p>
+        <div class="auth-visual-note">
+          <span class="auth-note-mark">✦</span>
+          <span>Every craft carries a place, a person, and a way of seeing.</span>
+        </div>
+      </div>
+      <span class="auth-image-credit">CRAFTED BY HAND · SHARED WITH HEART</span>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <p class="auth-eyebrow">WELCOME TO KALASETU</p>
+        <h2 id="auth-heading">Sign in to your account</h2>
+        <p class="auth-intro">Continue your journey with independent Indian artisans.</p>
+
+        <div class="auth-mode-switch" role="group" aria-label="Choose sign-in or account creation">
+          <button type="button" class="auth-mode-button active" data-auth-mode="signin" aria-pressed="true">Sign In</button>
+          <button type="button" class="auth-mode-button" data-auth-mode="signup" aria-pressed="false">Create Account</button>
+        </div>
+
+        <form id="auth-form" class="auth-form">
+        <fieldset class="auth-role-switch">
+          <legend>I’m joining as</legend>
+          <label class="auth-role-option">
+            <input type="radio" name="auth-role" value="customer" checked />
+            <span class="auth-role-icon" aria-hidden="true">◇</span>
+            <span><strong>Customer</strong><small>Discover and collect</small></span>
+          </label>
+          <label class="auth-role-option">
+            <input type="radio" name="auth-role" value="artisan" />
+            <span class="auth-role-icon" aria-hidden="true">✦</span>
+            <span><strong>Artisan</strong><small>Share your craft</small></span>
+          </label>
+        </fieldset>
+
+          <label for="auth-email">Email address</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required />
+          <button id="auth-submit" type="submit" class="auth-submit-button">Sign In</button>
+          <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="auth-footnote">Your role is saved to your KalaSetu account and can be changed by creating or signing into the other account.</p>
+      </div>
+      <p class="auth-panel-footer">A thoughtful marketplace for things made with care.</p>
+    </div>
+  </section>
+
   <header class="navbar">
   <div class="container nav-inner">
     <a href="index.html" class="logo">KalaSetu</a>
@@ -20,6 +80,7 @@
         <li><a href="index.html" class="active">Home</a></li>
         <li><a href="#featured-products">Shop All</a></li>
         <li><a href="#categories">Categories</a></li>
+        <li><a href="#artisan-upload" id="artisan-studio-link" hidden>Artisan Studio</a></li>
         <li><a href="#artisans">Artisans</a></li>
         <li><a href="#about">About Us</a></li>
         <li><a href="#contact">Contact</a></li>
@@ -29,7 +90,8 @@
     <div class="nav-actions">
       <a href="#product-search" class="search-link">Search</a>
       <a href="#featured-products" class="cart-link">Cart (0)</a>
-      <a href="#contact" class="btn btn-primary">Login</a>
+      <span id="auth-session-status" class="auth-session-status" aria-live="polite"></span>
+      <button type="button" id="auth-signout" class="btn btn-primary" hidden>Sign Out</button>
     </div>
   </div>
 </header>
