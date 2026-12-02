@@ -7,6 +7,12 @@
 
   --font-heading: 'Playfair Display', serif;
   --font-body: 'Poppins', sans-serif;
+  --font-heading-devanagari: 'Noto Serif Devanagari', var(--font-heading);
+  --font-body-devanagari: 'Noto Sans Devanagari', var(--font-body);
+  --font-heading-kannada: 'Noto Serif Kannada', var(--font-heading);
+  --font-body-kannada: 'Noto Sans Kannada', var(--font-body);
+  --font-heading-malayalam: 'Noto Serif Malayalam', var(--font-heading);
+  --font-body-malayalam: 'Noto Sans Malayalam', var(--font-body);
 }
 
 body {

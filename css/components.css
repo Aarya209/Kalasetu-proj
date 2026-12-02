@@ -18,15 +18,15 @@
 
 html[lang="hi"] body,
 html[lang="mr"] body {
-  font-family: "Noto Sans Devanagari", var(--font-body);
+  font-family: var(--font-body-devanagari);
 }
 
 html[lang="kn"] body {
-  font-family: "Noto Sans Kannada", var(--font-body);
+  font-family: var(--font-body-kannada);
 }
 
 html[lang="ml"] body {
-  font-family: "Noto Sans Malayalam", var(--font-body);
+  font-family: var(--font-body-malayalam);
 }
 
 html[lang="hi"] h1,
@@ -35,19 +35,19 @@ html[lang="hi"] h3,
 html[lang="mr"] h1,
 html[lang="mr"] h2,
 html[lang="mr"] h3 {
-  font-family: "Noto Serif Devanagari", var(--font-heading);
+  font-family: var(--font-heading-devanagari);
 }
 
 html[lang="kn"] h1,
 html[lang="kn"] h2,
 html[lang="kn"] h3 {
-  font-family: "Noto Serif Kannada", var(--font-heading);
+  font-family: var(--font-heading-kannada);
 }
 
 html[lang="ml"] h1,
 html[lang="ml"] h2,
 html[lang="ml"] h3 {
-  font-family: "Noto Serif Malayalam", var(--font-heading);
+  font-family: var(--font-heading-malayalam);
 }
 
 .auth-screen {
@@ -62,7 +62,7 @@ html[lang="ml"] h3 {
   min-height: 100dvh;
   background: var(--auth-paper);
   color: var(--auth-ink);
-  font-family: var(--font-body);
+  font-family: inherit;
 }
 
 .auth-visual {
@@ -423,6 +423,14 @@ html[lang="ml"] h3 {
 
 /* Store layout and sidebar */
 .store-layout {
+  --sidebar-background: #F3E7D8;
+  --sidebar-border: #E2CEB8;
+  --content-background: #FCF9F5;
+  --sidebar-link: #3B2820;
+  --sidebar-hover: #EAD6C0;
+  --sidebar-active: #9E3B20;
+  --sidebar-active-text: #FFFDF9;
+  --sidebar-accent: #C47D1A;
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   min-height: 100vh;
@@ -431,11 +439,34 @@ html[lang="ml"] h3 {
 
 .store-main {
   min-width: 0;
+  background-color: var(--content-background);
+}
+
+.greeting-banner {
+  box-sizing: border-box;
+  width: min(1200px, 100%);
+  margin: 24px auto 0;
+  padding: 14px 24px;
+  border: 1px solid var(--sidebar-border);
+  border-left: 4px solid var(--sidebar-accent);
+  border-radius: 8px;
+  background-color: rgba(234, 214, 192, 0.38);
+  color: var(--sidebar-link);
+}
+
+.greeting-banner[hidden] {
+  display: none;
+}
+
+.greeting-banner p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .navbar {
-  background-color: var(--cream);
-  border-right: 1px solid rgba(61, 48, 41, 0.12);
+  background-color: var(--sidebar-background);
+  border-right: 1px solid var(--sidebar-border);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -479,19 +510,32 @@ html[lang="ml"] h3 {
 
 .nav-links a {
   display: block;
-  padding: 10px 12px;
+  padding: 10px 12px 10px 9px;
+  border-left: 3px solid transparent;
   border-radius: 8px;
   text-decoration: none;
-  color: var(--dark-brown);
+  color: var(--sidebar-link);
   font-size: 14px;
   font-weight: 500;
   transition: color 0.2s, background-color 0.2s;
 }
 
-.nav-links a:hover,
-.nav-links a.active {
-  color: var(--terracotta);
-  background-color: rgba(179, 91, 63, 0.1);
+.nav-links a:hover:not(.active) {
+  border-left-color: var(--sidebar-accent);
+  background-color: var(--sidebar-hover);
+  color: var(--sidebar-link);
+}
+
+.nav-links a.active,
+.nav-links a.active:hover {
+  border-left-color: var(--sidebar-accent);
+  background-color: var(--sidebar-active);
+  color: var(--sidebar-active-text);
+}
+
+.nav-links a:focus-visible,
+.nav-actions a:focus-visible {
+  outline-color: var(--sidebar-accent);
 }
 
 .nav-actions {
@@ -501,7 +545,7 @@ html[lang="ml"] h3 {
   gap: 10px;
   margin-top: auto;
   padding-top: 20px;
-  border-top: 1px solid rgba(61, 48, 41, 0.12);
+  border-top: 1px solid var(--sidebar-border);
 }
 
 .sidebar-language-picker {
@@ -510,17 +554,19 @@ html[lang="ml"] h3 {
 
 .nav-actions a:not(.btn) {
   display: block;
-  padding: 10px 12px;
+  padding: 10px 12px 10px 9px;
+  border-left: 3px solid transparent;
   border-radius: 8px;
   text-decoration: none;
-  color: var(--dark-brown);
+  color: var(--sidebar-link);
   font-size: 14px;
   font-weight: 500;
 }
 
 .nav-actions a:not(.btn):hover {
-  color: var(--terracotta);
-  background-color: rgba(179, 91, 63, 0.1);
+  border-left-color: var(--sidebar-accent);
+  color: var(--sidebar-link);
+  background-color: var(--sidebar-hover);
 }
 
 .nav-actions .auth-session-status {
@@ -942,6 +988,74 @@ body.product-detail-open {
   font-weight: 700;
 }
 
+.quantity-control {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  overflow: hidden;
+  border: 1px solid rgba(61, 48, 41, 0.18);
+  border-radius: 8px;
+  background: var(--white);
+}
+
+.quantity-stepper-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  background: var(--cream);
+  color: var(--terracotta);
+  cursor: pointer;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.quantity-stepper-button:hover {
+  background: var(--terracotta);
+  color: var(--white);
+}
+
+.quantity-value {
+  width: 48px;
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-right: 1px solid rgba(61, 48, 41, 0.12);
+  border-left: 1px solid rgba(61, 48, 41, 0.12);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--dark-brown);
+  appearance: textfield;
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+}
+
+.quantity-value:focus-visible,
+.quantity-stepper-button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--olive);
+  outline-offset: -2px;
+}
+
+.quantity-value::-webkit-inner-spin-button,
+.quantity-value::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.product-card .product-quantity-control {
+  margin: 0 0 14px;
+}
+
+.product-detail-quantity-control {
+  margin: 0 0 16px;
+}
+
 .product-artisan {
   margin: 8px 0 0;
   color: var(--olive);
@@ -1071,6 +1185,97 @@ body.product-detail-open {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.artisan-sales-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 980px;
+  margin: 0 auto 28px;
+}
+
+.artisan-sales-summary > div {
+  display: grid;
+  gap: 5px;
+  padding: 18px;
+  border: 1px solid rgba(61, 48, 41, 0.1);
+  border-radius: 12px;
+  background: var(--white);
+  text-align: left;
+}
+
+.artisan-sales-summary span {
+  color: rgba(61, 48, 41, 0.72);
+  font-size: 13px;
+}
+
+.artisan-sales-summary strong {
+  color: var(--terracotta);
+  font-family: var(--font-heading);
+  font-size: 28px;
+}
+
+.artisan-products-sales {
+  max-width: 980px;
+  margin: 42px auto 0;
+  text-align: left;
+}
+
+.artisan-products-sales h3 {
+  margin: 0 0 16px;
+  color: var(--dark-brown);
+  font-size: 28px;
+  text-align: center;
+}
+
+.artisan-products-status,
+.artisan-products-empty {
+  color: rgba(61, 48, 41, 0.75);
+  font-size: 14px;
+  text-align: center;
+}
+
+.artisan-products-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.artisan-owned-product {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid rgba(61, 48, 41, 0.12);
+  border-radius: 12px;
+  background: var(--white);
+  text-align: left;
+}
+
+.artisan-owned-product h4 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 19px;
+}
+
+.artisan-owned-product-sales {
+  margin: 0;
+  color: rgba(61, 48, 41, 0.78);
+  font-size: 13px;
+}
+
+.artisan-delete-button {
+  margin-top: auto;
+  border: 1px solid var(--terracotta);
+  background: var(--white);
+  color: var(--terracotta);
+}
+
+.artisan-delete-button:hover:not(:disabled) {
+  background: var(--terracotta);
+  color: var(--white);
 }
 
 .artisan-submitted-card {
@@ -1296,6 +1501,8 @@ body.product-detail-open {
 .cart-item-controls {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1309,6 +1516,33 @@ body.product-detail-open {
   cursor: pointer;
   font: inherit;
   font-weight: 700;
+}
+
+.cart-item-controls .quantity-stepper-button {
+  width: 32px;
+  height: 32px;
+  background: var(--cream);
+  color: var(--terracotta);
+  font-size: 18px;
+}
+
+.cart-item-controls .quantity-value {
+  width: 42px;
+  height: 32px;
+}
+
+.cart-item-controls .cart-remove {
+  width: auto;
+  height: auto;
+  padding: 6px;
+  background: transparent;
+  color: var(--terracotta);
+  font-size: 12px;
+}
+
+.cart-line-subtotal {
+  color: var(--terracotta);
+  font-weight: 600;
 }
 
 body.cart-open {
@@ -1476,13 +1710,37 @@ body.cart-open {
   list-style: none;
 }
 
-.checkout-items li {
-  display: flex;
-  justify-content: space-between;
+.checkout-items li.checkout-summary-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: 12px;
   padding-bottom: 9px;
   border-bottom: 1px solid rgba(61, 48, 41, 0.1);
   font-size: 13px;
+}
+
+.checkout-summary-details {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.checkout-summary-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.checkout-quantity-control .quantity-stepper-button {
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+}
+
+.checkout-quantity-control .quantity-value {
+  width: 40px;
+  height: 30px;
 }
 
 .checkout-items li strong {
@@ -1645,7 +1903,7 @@ textarea:focus-visible {
     position: relative;
     height: auto;
     border-right: 0;
-    border-bottom: 1px solid rgba(61, 48, 41, 0.12);
+    border-bottom: 1px solid var(--sidebar-border);
   }
 
   .nav-inner {
@@ -1756,6 +2014,7 @@ textarea:focus-visible {
   }
 
   .auth-role-switch {
+    grid-template-columns: 1fr;
     gap: 7px;
   }
 
@@ -1824,6 +2083,14 @@ textarea:focus-visible {
 
   .artisan-product-form {
     padding: 20px;
+  }
+
+  .artisan-sales-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .artisan-products-sales h3 {
+    font-size: 24px;
   }
 
   .product-detail-panel {

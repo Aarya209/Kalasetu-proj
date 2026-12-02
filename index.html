@@ -67,7 +67,7 @@
           </label>
         </fieldset>
 
-          <label for="auth-email" data-i18n="form.email">Email address</label>
+          <label for="auth-email" data-i18n="auth.emailLabel">Email address</label>
           <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" data-i18n-placeholder="auth.emailPlaceholder" required />
           <label for="auth-password" data-i18n="form.password">Password</label>
           <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" data-i18n-placeholder="auth.passwordPlaceholder" required />
@@ -119,6 +119,9 @@
 
 <div class="store-main">
 <main>
+  <section id="greeting-banner" class="greeting-banner" aria-live="polite" hidden>
+    <p id="greeting-message"></p>
+  </section>
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-content">
@@ -201,9 +204,14 @@
         <article class="product-card" tabindex="0" aria-label="View product details: Blue Terracotta Vase">
           <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Blue handmade terracotta vase" />
           <div class="product-card-content">
-            <span class="product-category">Pottery</span>
+            <span class="product-category" data-filter-category="pottery" data-i18n="filter.pottery">Pottery</span>
             <h3>Blue Terracotta Vase</h3>
             <p class="product-price">₹1,850</p>
+            <div class="quantity-control product-quantity-control" role="group">
+              <button type="button" class="quantity-stepper-button" data-quantity-decrease aria-label="Decrease quantity">−</button>
+              <input class="quantity-value" type="number" min="1" step="1" value="1" aria-label="Quantity" />
+              <button type="button" class="quantity-stepper-button" data-quantity-increase aria-label="Increase quantity">+</button>
+            </div>
             <button type="button" class="btn btn-secondary add-to-cart" data-i18n="product.add">Add to Cart</button>
             <button type="button" class="btn btn-primary buy-now" data-i18n="product.buy">Buy Now</button>
           </div>
@@ -212,9 +220,14 @@
         <article class="product-card" tabindex="0" aria-label="View product details: Handwoven Kosa Tote">
           <img src="https://images.unsplash.com/photo-1605774337664-7a846e9cdf17?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Handwoven natural fibre tote bag" />
           <div class="product-card-content">
-            <span class="product-category">Textiles</span>
+            <span class="product-category" data-filter-category="textiles" data-i18n="filter.textiles">Textiles</span>
             <h3>Handwoven Kosa Tote</h3>
             <p class="product-price">₹1,250</p>
+            <div class="quantity-control product-quantity-control" role="group">
+              <button type="button" class="quantity-stepper-button" data-quantity-decrease aria-label="Decrease quantity">−</button>
+              <input class="quantity-value" type="number" min="1" step="1" value="1" aria-label="Quantity" />
+              <button type="button" class="quantity-stepper-button" data-quantity-increase aria-label="Increase quantity">+</button>
+            </div>
             <button type="button" class="btn btn-secondary add-to-cart" data-i18n="product.add">Add to Cart</button>
             <button type="button" class="btn btn-primary buy-now" data-i18n="product.buy">Buy Now</button>
           </div>
@@ -223,9 +236,14 @@
         <article class="product-card" tabindex="0" aria-label="View product details: Carved Wooden Stool">
           <img src="https://images.unsplash.com/photo-1549497538-303791108f95?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Hand-carved wooden chair" />
           <div class="product-card-content">
-            <span class="product-category">Woodwork</span>
+            <span class="product-category" data-filter-category="woodwork" data-i18n="filter.woodwork">Woodwork</span>
             <h3>Carved Wooden Stool</h3>
             <p class="product-price">₹3,200</p>
+            <div class="quantity-control product-quantity-control" role="group">
+              <button type="button" class="quantity-stepper-button" data-quantity-decrease aria-label="Decrease quantity">−</button>
+              <input class="quantity-value" type="number" min="1" step="1" value="1" aria-label="Quantity" />
+              <button type="button" class="quantity-stepper-button" data-quantity-increase aria-label="Increase quantity">+</button>
+            </div>
             <button type="button" class="btn btn-secondary add-to-cart" data-i18n="product.add">Add to Cart</button>
             <button type="button" class="btn btn-primary buy-now" data-i18n="product.buy">Buy Now</button>
           </div>
@@ -234,9 +252,14 @@
         <article class="product-card" tabindex="0" aria-label="View product details: Handcrafted Brass Lamp">
           <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&amp;fit=crop&amp;w=700&amp;q=85" alt="Decorative handcrafted brass lamp" />
           <div class="product-card-content">
-            <span class="product-category">Metalwork</span>
+            <span class="product-category" data-filter-category="metalwork" data-i18n="filter.metalwork">Metalwork</span>
             <h3>Handcrafted Brass Lamp</h3>
             <p class="product-price">₹2,750</p>
+            <div class="quantity-control product-quantity-control" role="group">
+              <button type="button" class="quantity-stepper-button" data-quantity-decrease aria-label="Decrease quantity">−</button>
+              <input class="quantity-value" type="number" min="1" step="1" value="1" aria-label="Quantity" />
+              <button type="button" class="quantity-stepper-button" data-quantity-increase aria-label="Increase quantity">+</button>
+            </div>
             <button type="button" class="btn btn-secondary add-to-cart" data-i18n="product.add">Add to Cart</button>
             <button type="button" class="btn btn-primary buy-now" data-i18n="product.buy">Buy Now</button>
           </div>
@@ -246,14 +269,19 @@
   </section>
 <section id="artisan-upload" class="artisan-upload-section">
   <h2 data-i18n="artisan.title">Artisan Studio — List Your Handmade Product</h2>
+  <div class="artisan-sales-summary" aria-label="Sales summary" data-i18n-aria-label="artisan.salesSummaryLabel">
+    <div><span data-i18n="artisan.totalProducts">Your products</span><strong id="artisan-total-products">0</strong></div>
+    <div><span data-i18n="artisan.totalOrders">Orders received</span><strong id="artisan-total-orders">0</strong></div>
+    <div><span data-i18n="artisan.totalQuantity">Total units sold</span><strong id="artisan-total-quantity">0</strong></div>
+  </div>
   <form id="artisan-product-form" class="artisan-product-form">
     <input type="text" id="artisan-title" placeholder="Product name (e.g., Hand-Painted Terracotta Planter)" data-i18n-placeholder="artisan.productPlaceholder" required />
     <input type="text" id="artisan-name" placeholder="Your name &amp; region (e.g., Meera Devi, Kutch)" data-i18n-placeholder="artisan.namePlaceholder" required />
     <input type="text" id="artisan-origin" placeholder="e.g., Hand-thrown in Khurja using river clay" data-i18n-placeholder="artisan.originPlaceholder" maxlength="160" />
     <input type="text" id="artisan-category" placeholder="Category (e.g., Pottery, Textiles)" data-i18n-placeholder="artisan.categoryPlaceholder" required />
     <input type="number" id="artisan-price" placeholder="Price in ₹ (e.g., 1450)" data-i18n-placeholder="artisan.pricePlaceholder" min="1" required />
-    <input type="file" id="artisan-photo" accept="image/*" required />
     <label for="artisan-photo" data-i18n="artisan.mainPhoto">Main photo</label>
+    <input type="file" id="artisan-photo" accept="image/*" required />
     <label for="artisan-side-photo" data-i18n="artisan.sidePhoto">Side View photo (optional)</label>
     <input type="file" id="artisan-side-photo" accept="image/*" />
     <label for="artisan-back-photo" data-i18n="artisan.backPhoto">Back View photo (optional)</label>
@@ -262,6 +290,11 @@
     <button type="submit" class="btn" data-i18n="artisan.publish">Publish Craft to Showcase</button>
     <p id="artisan-upload-status" role="status"></p>
   </form>
+  <section id="artisan-products-sales" class="artisan-products-sales" aria-labelledby="artisan-products-heading">
+    <h3 id="artisan-products-heading" data-i18n="artisan.myProducts">My Uploaded Products &amp; Sales</h3>
+    <p id="artisan-products-status" class="artisan-products-status" role="status" aria-live="polite"></p>
+    <div id="artisan-products-list" class="artisan-products-list"></div>
+  </section>
 </section>
   <section class="section" id="artisans">
     <div class="container artisan-grid">
@@ -296,9 +329,9 @@
         <h2 data-i18n="contact.title">Connect with KalaSetu</h2>
         <p data-i18n="contact.copy">Questions about a craft, an artisan or a custom order? Our team would be happy to help.</p>
         <ul class="contact-details">
-          <li>Email: <a href="mailto:hello@kalasetu.com">hello@kalasetu.com</a></li>
-          <li>Phone: <a href="tel:+919876543210">+91 98765 43210</a></li>
-          <li>Location: Jaipur, Rajasthan, India</li>
+          <li><span data-i18n="contact.emailLabel">Email:</span> <a href="mailto:hello@kalasetu.com">hello@kalasetu.com</a></li>
+          <li><span data-i18n="contact.phoneLabel">Phone:</span> <a href="tel:+919876543210">+91 98765 43210</a></li>
+          <li><span data-i18n="contact.locationLabel">Location:</span> <span data-i18n="contact.location">Jaipur, Rajasthan, India</span></li>
         </ul>
       </div>
 
@@ -361,6 +394,11 @@
       <p id="product-detail-artisan" class="product-artisan" hidden></p>
       <p id="product-detail-origin" class="product-origin" hidden></p>
       <p id="product-detail-price" class="product-price"></p>
+      <div id="product-detail-quantity" class="quantity-control product-detail-quantity-control" role="group">
+        <button type="button" class="quantity-stepper-button" data-quantity-decrease aria-label="Decrease quantity">−</button>
+        <input class="quantity-value" type="number" min="1" step="1" value="1" aria-label="Quantity" />
+        <button type="button" class="quantity-stepper-button" data-quantity-increase aria-label="Increase quantity">+</button>
+      </div>
       <button type="button" id="product-detail-add" class="btn btn-primary" data-i18n="product.add">Add to Cart</button>
       <button type="button" id="product-detail-buy-now" class="btn btn-secondary buy-now" data-i18n="product.buy">Buy Now</button>
     </div>
