@@ -1989,12 +1989,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function setActiveCategoryFilter(category) {
+    document.querySelectorAll(".filter-btn").forEach((button) => {
+      const isActive = button.dataset.category === category;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+  }
+
   document.querySelectorAll(".filter-btn").forEach((filterButton) => {
     filterButton.addEventListener("click", () => {
       activeCategory = filterButton.dataset.category || "all";
-      document.querySelectorAll(".filter-btn").forEach((button) => {
-        button.classList.toggle("active", button === filterButton);
-      });
+      setActiveCategoryFilter(activeCategory);
       applyProductSearch(searchInput?.value || "");
     });
   });
@@ -2012,9 +2018,7 @@ document.addEventListener("DOMContentLoaded", () => {
               ? "woodwork"
               : "pottery");
         activeCategory = filterCategory;
-        document.querySelectorAll(".filter-btn").forEach((button) => {
-          button.classList.toggle("active", button.dataset.category === filterCategory);
-        });
+        setActiveCategoryFilter(filterCategory);
         searchInput.value = "";
         applyProductSearch("");
         document.querySelector("#featured-products")?.scrollIntoView({ behavior: "smooth" });

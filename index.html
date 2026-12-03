@@ -192,11 +192,57 @@
         <input id="product-search" type="search" placeholder="Try pottery or textiles" data-i18n-placeholder="products.searchPlaceholder" />
       </div>
       <div class="category-filters" id="category-filters" role="group" aria-label="Filter crafts by category" data-i18n-aria-label="products.filterLabel">
-        <button type="button" class="filter-btn active" data-category="all" data-i18n="filter.all">All</button>
-        <button type="button" class="filter-btn" data-category="pottery" data-i18n="filter.pottery">Pottery</button>
-        <button type="button" class="filter-btn" data-category="textiles" data-i18n="filter.textiles">Textiles</button>
-        <button type="button" class="filter-btn" data-category="woodwork" data-i18n="filter.woodwork">Woodwork</button>
-        <button type="button" class="filter-btn" data-category="metalwork" data-i18n="filter.metalwork">Metalwork</button>
+        <button type="button" class="filter-btn active" data-category="all" aria-pressed="true">
+          <span class="filter-btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="7" y="7" width="13" height="13" rx="3" />
+              <rect x="28" y="7" width="13" height="13" rx="3" />
+              <rect x="7" y="28" width="13" height="13" rx="3" />
+              <rect x="28" y="28" width="13" height="13" rx="3" />
+              <path d="m37 3 1.4 3.6L42 8l-3.6 1.4L37 13l-1.4-3.6L32 8l3.6-1.4L37 3Z" />
+            </svg>
+          </span>
+          <span class="filter-btn-label" data-i18n="filter.all">All</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="pottery" aria-pressed="false">
+          <span class="filter-btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M18 7h12l-2 7c5 3 8 8 8 14 0 7-5 12-12 12s-12-5-12-12c0-6 3-11 8-14l-2-7Z" />
+              <path d="M18 7h12M15 25c5 3 13 3 18 0M18 33c4 2 8 2 12 0" />
+            </svg>
+          </span>
+          <span class="filter-btn-label" data-i18n="filter.pottery">Pottery</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="textiles" aria-pressed="false">
+          <span class="filter-btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M10 12h28v24H10zM15 12v24m6-24v24m6-24v24m6-24v24" />
+              <path d="M10 18h28M10 24h28M10 30h28" />
+              <path d="M7 8h34M7 40h34" />
+            </svg>
+          </span>
+          <span class="filter-btn-label" data-i18n="filter.textiles">Textiles</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="woodwork" aria-pressed="false">
+          <span class="filter-btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M7 28 20 15l13 13-13 13L7 28Z" />
+              <path d="m20 15 7-7 13 13-7 7M7 28h26M20 15v26" />
+              <path d="m33 13 3-3m-9 11 3-3m-9 11 3-3" />
+            </svg>
+          </span>
+          <span class="filter-btn-label" data-i18n="filter.woodwork">Woodwork</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="metalwork" aria-pressed="false">
+          <span class="filter-btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M18 8h12l-2 6 6 7v11c0 6-4 10-10 10s-10-4-10-10V21l6-7-2-6Z" />
+              <path d="M15 24h18M17 31h14M21 8h6M24 42v3m-8 0h16" />
+              <path d="M24 3v3m-8 1 2 2m14-2-2 2" />
+            </svg>
+          </span>
+          <span class="filter-btn-label" data-i18n="filter.metalwork">Metalwork</span>
+        </button>
       </div>
       <p class="search-empty" id="search-empty" data-i18n="products.empty" hidden>No products match your search.</p>
 
