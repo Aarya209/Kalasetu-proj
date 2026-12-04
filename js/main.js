@@ -66,6 +66,9 @@ document.addEventListener("DOMContentLoaded", () => {
       "hero.explore": "Explore Handicrafts",
       "hero.meet": "Meet Our Artisans",
       "hero.caption": "Timeless crafts, thoughtfully made",
+      "hero.handFinished": "100% Hand-Finished",
+      "hero.directArtisan": "Direct Artisan Craft",
+      "hero.salesMeta": "1 orders • 1 units sold",
       "categories.tag": "Explore the collection",
       "categories.title": "Featured Categories",
       "categories.copy": "Discover treasured forms of Indian craftsmanship, from everyday essentials to timeless decor.",
@@ -260,6 +263,9 @@ document.addEventListener("DOMContentLoaded", () => {
       "hero.explore": "हस्तशिल्प देखें",
       "hero.meet": "हमारे कारीगरों से मिलें",
       "hero.caption": "सोच-समझकर बने, कालातीत शिल्प",
+      "hero.handFinished": "100% हाथ से तैयार",
+      "hero.directArtisan": "सीधे कारीगर से",
+      "hero.salesMeta": "1 ऑर्डर • 1 इकाई बिकी",
       "categories.tag": "संग्रह देखें",
       "categories.title": "चुनिंदा श्रेणियाँ",
       "categories.copy": "रोज़मर्रा की ज़रूरतों से लेकर कालातीत सजावट तक, भारतीय शिल्पकला की अनमोल विधियाँ खोजें।",
@@ -438,6 +444,9 @@ document.addEventListener("DOMContentLoaded", () => {
       "hero.explore": "ಕರಕುಶಲಗಳನ್ನು ನೋಡಿ",
       "hero.meet": "ನಮ್ಮ ಕುಶಲಕರ್ಮಿಗಳನ್ನು ಭೇಟಿ ಮಾಡಿ",
       "hero.caption": "ಚಿಂತನಶೀಲವಾಗಿ ರೂಪಿಸಿದ ಕಾಲಾತೀತ ಕಲೆ",
+      "hero.handFinished": "100% ಕೈಯಿಂದ ಪೂರ್ಣಗೊಳಿಸಿದ",
+      "hero.directArtisan": "ನೇರ ಕುಶಲಕರ್ಮಿ ಕೈಚಳಕ",
+      "hero.salesMeta": "1 ಆರ್ಡರ್ • 1 ಘಟಕ ಮಾರಾಟವಾಗಿದೆ",
       "categories.tag": "ಸಂಗ್ರಹವನ್ನು ನೋಡಿ",
       "categories.title": "ಆಯ್ದ ವಿಭಾಗಗಳು",
       "categories.copy": "ದೈನಂದಿನ ಬಳಕೆಯಿಂದ ಕಾಲಾತೀತ ಅಲಂಕಾರದವರೆಗೆ ಭಾರತೀಯ ಕರಕುಶಲದ ಅಮೂಲ್ಯ ರೂಪಗಳನ್ನು ಕಂಡುಕೊಳ್ಳಿ.",
@@ -616,6 +625,9 @@ document.addEventListener("DOMContentLoaded", () => {
       "hero.explore": "കരകൗശലങ്ങൾ കാണൂ",
       "hero.meet": "കരകൗശലക്കാരെ പരിചയപ്പെടൂ",
       "hero.caption": "ശ്രദ്ധയോടെ നിർമ്മിച്ച കാലാതീത കരകൗശലം",
+      "hero.handFinished": "100% കൈകൊണ്ട് പൂർത്തിയാക്കിയത്",
+      "hero.directArtisan": "നേരിട്ടുള്ള കരകൗശല നിർമ്മിതി",
+      "hero.salesMeta": "1 ഓർഡർ • 1 യൂണിറ്റ് വിറ്റു",
       "categories.tag": "ശേഖരം കാണൂ",
       "categories.title": "തിരഞ്ഞെടുത്ത വിഭാഗങ്ങൾ",
       "categories.copy": "ദൈനംദിന ആവശ്യങ്ങൾ മുതൽ കാലാതീത അലങ്കാരം വരെ ഇന്ത്യൻ കരകൗശലത്തിന്റെ അമൂല്യ രൂപങ്ങൾ കണ്ടെത്തൂ.",
@@ -794,6 +806,9 @@ document.addEventListener("DOMContentLoaded", () => {
       "hero.explore": "हस्तकला पाहा",
       "hero.meet": "आमच्या कारागिरांना भेटा",
       "hero.caption": "विचारपूर्वक घडवलेली कालातीत कला",
+      "hero.handFinished": "100% हाताने पूर्ण केलेले",
+      "hero.directArtisan": "थेट कारागिरांकडून",
+      "hero.salesMeta": "१ ऑर्डर • १ युनिट विकले",
       "categories.tag": "संग्रह पाहा",
       "categories.title": "निवडक विभाग",
       "categories.copy": "दैनंदिन गरजांपासून कालातीत सजावटीपर्यंत भारतीय हस्तकलेचे अनमोल प्रकार शोधा.",
@@ -1270,6 +1285,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const cartLink = document.querySelector(".cart-link");
+  const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function animateCartBadge() {
+    if (!cartLink || reducedMotionPreference.matches) {
+      return;
+    }
+
+    cartLink.classList.remove("cart-bounce");
+    void cartLink.offsetWidth;
+    cartLink.classList.add("cart-bounce");
+  }
 
   const cartOverlay = document.createElement("button");
   cartOverlay.type = "button";
@@ -1579,6 +1605,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
     updateCartUI();
+    animateCartBadge();
   }
 
   function openCheckout(items, isBuyNow) {
@@ -1905,6 +1932,126 @@ document.addEventListener("DOMContentLoaded", () => {
       artisan_name: selectedProduct.artisan || "",
     }], true);
   });
+
+  const revealTargetSelector = [
+    ".hero-content",
+    ".hero-visual",
+    "#categories .section-heading",
+    ".category-card",
+    "#featured-products .section-heading",
+    ".product-card",
+    ".artisan-grid > *",
+    ".about-card",
+    ".contact-grid > *",
+    ".artisan-upload-section",
+  ].join(", ");
+  const tiltCardSelector = ".hero-visual, .product-card";
+  const initializedTiltCards = new WeakSet();
+  let revealObserver = null;
+
+  function registerRevealTargets(root = document) {
+    if (!revealObserver) {
+      return;
+    }
+
+    const targets = [];
+    if (root instanceof Element && root.matches(revealTargetSelector)) {
+      targets.push(root);
+    }
+    targets.push(...root.querySelectorAll(revealTargetSelector));
+
+    targets.forEach((target) => {
+      if (target.classList.contains("motion-reveal")) {
+        return;
+      }
+
+      const siblings = Array.from(target.parentElement?.children || [])
+        .filter((sibling) => sibling.matches(revealTargetSelector));
+      const revealIndex = Math.max(0, siblings.indexOf(target));
+      target.style.setProperty("--reveal-delay", `${Math.min(revealIndex, 4) * 80}ms`);
+      target.classList.add("motion-reveal");
+      revealObserver.observe(target);
+    });
+  }
+
+  function initializeTiltCard(card) {
+    const tiltAvailable = !reducedMotionPreference.matches &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!tiltAvailable || initializedTiltCards.has(card)) {
+      return;
+    }
+
+    initializedTiltCards.add(card);
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    card.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") {
+        return;
+      }
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (frame) {
+        return;
+      }
+
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const bounds = card.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) {
+          return;
+        }
+
+        const x = Math.max(0, Math.min(1, (pointerX - bounds.left) / bounds.width));
+        const y = Math.max(0, Math.min(1, (pointerY - bounds.top) / bounds.height));
+        card.classList.add("is-tilting");
+        card.style.setProperty("--tilt-x", `${(0.5 - y) * 16}deg`);
+        card.style.setProperty("--tilt-y", `${(x - 0.5) * 16}deg`);
+        card.style.setProperty("--light-x", `${x * 100}%`);
+        card.style.setProperty("--light-y", `${y * 100}%`);
+      });
+    });
+
+    const resetTilt = () => {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      card.style.setProperty("--tilt-x", "0deg");
+      card.style.setProperty("--tilt-y", "0deg");
+      card.classList.remove("is-tilting");
+    };
+    card.addEventListener("pointerleave", resetTilt);
+    card.addEventListener("pointercancel", resetTilt);
+  }
+
+  function initializeTiltCards(root = document) {
+    const cards = [];
+    if (root instanceof Element && root.matches(tiltCardSelector)) {
+      cards.push(root);
+    }
+    cards.push(...root.querySelectorAll(tiltCardSelector));
+    cards.forEach(initializeTiltCard);
+  }
+
+  if (!reducedMotionPreference.matches && "IntersectionObserver" in window) {
+    revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        const target = entry.target;
+        const delay = Number.parseInt(target.style.getPropertyValue("--reveal-delay"), 10) || 0;
+        target.classList.add("motion-revealed");
+        observer.unobserve(target);
+        window.setTimeout(() => target.style.removeProperty("--reveal-delay"), 750 + delay);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+    registerRevealTargets();
+    document.documentElement.classList.add("motion-effects-ready");
+  }
+  initializeTiltCards();
 
   const productGridForDetails = document.querySelector(".product-grid");
   if (productGridForDetails) {
@@ -2444,6 +2591,8 @@ document.addEventListener("DOMContentLoaded", () => {
     content.append(price, quantityControl, button, buyNowButton);
     card.append(image, content);
     productGrid.append(card);
+    initializeTiltCards(card);
+    registerRevealTargets(card);
   }
 
   function removePublishedProduct(productId) {

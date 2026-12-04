@@ -1,24 +1,45 @@
 :root {
-  --terracotta: #A65336;
-  --cream: #F4E8D5;
-  --olive: #687653;
-  --dark-brown: #3D3029;
+  --terracotta: #5E7A43;
+  --cream: #FFFDF9;
+  --olive: #5A783E;
+  --dark-brown: #1F291A;
   --white: #FFFFFF;
+  --body-text: #3F4A38;
+  --primary-olive: #5A783E;
+  --primary-olive-hover: #4A6534;
+  --sidebar-background: #F2F6EE;
+  --sidebar-hover-olive: #E7EEE0;
+  --sidebar-active-olive: #5E7A43;
+  --sidebar-ink: #26331D;
+  --greeting-sage: #EEF3E8;
+  --greeting-border: #DCE5D3;
+  --surface-border: #DCE5D3;
+  --surface-shadow:
+    0 16px 36px rgba(72, 96, 55, 0.11),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.96),
+    inset -2px -2px 7px rgba(79, 104, 59, 0.07);
+  --surface-shadow-hover:
+    0 24px 44px rgba(72, 96, 55, 0.16),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.98),
+    inset -2px -2px 7px rgba(79, 104, 59, 0.07);
 
-  --font-heading: 'Playfair Display', serif;
-  --font-body: 'Poppins', sans-serif;
-  --font-heading-devanagari: 'Noto Serif Devanagari', var(--font-heading);
+  --font-heading: 'Nunito', 'Plus Jakarta Sans', 'Outfit', sans-serif;
+  --font-body: 'Nunito', 'Plus Jakarta Sans', 'Outfit', sans-serif;
+  --font-heading-devanagari: 'Noto Sans Devanagari', var(--font-heading);
   --font-body-devanagari: 'Noto Sans Devanagari', var(--font-body);
-  --font-heading-kannada: 'Noto Serif Kannada', var(--font-heading);
+  --font-heading-kannada: 'Noto Sans Kannada', var(--font-heading);
   --font-body-kannada: 'Noto Sans Kannada', var(--font-body);
-  --font-heading-malayalam: 'Noto Serif Malayalam', var(--font-heading);
+  --font-heading-malayalam: 'Noto Sans Malayalam', var(--font-heading);
   --font-body-malayalam: 'Noto Sans Malayalam', var(--font-body);
 }
 
 body {
   margin: 0;
-  background-color: var(--cream);
-  color: var(--dark-brown);
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(218, 234, 207, 0.44), transparent 34%),
+    radial-gradient(ellipse at 88% 26%, rgba(255, 227, 210, 0.34), transparent 32%),
+    var(--cream);
+  color: var(--body-text);
   font-family: var(--font-body);
 }
 
