@@ -1132,6 +1132,135 @@ html[lang="ml"] h3 {
   font-size: 24px;
 }
 
+.product-rating-summary {
+  margin: 0 0 12px;
+  color: var(--terracotta);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.product-reviews {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid rgba(61, 48, 41, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.product-reviews h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 19px;
+}
+
+.product-review-status {
+  margin: 8px 0;
+  color: rgba(61, 48, 41, 0.78);
+  font-size: 13px;
+}
+
+.product-review-list {
+  display: grid;
+  gap: 10px;
+  max-height: 220px;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.product-review-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(61, 48, 41, 0.06);
+}
+
+.product-review-item-rating {
+  color: var(--terracotta);
+  font-size: 13px;
+}
+
+.product-review-item p,
+.product-review-empty {
+  margin: 4px 0 0;
+  color: rgba(61, 48, 41, 0.82);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#product-review-form {
+  display: grid;
+  gap: 10px;
+}
+
+#product-review-form[hidden] {
+  display: none;
+}
+
+.product-review-rating-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.product-review-rating-fieldset legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.product-review-stars {
+  display: flex;
+  gap: 6px;
+}
+
+.product-review-stars label {
+  cursor: pointer;
+  color: var(--terracotta);
+}
+
+.product-review-stars input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.product-review-stars label span[aria-hidden="true"] {
+  font-size: 28px;
+  opacity: 0.45;
+}
+
+.product-review-stars input:checked + span,
+.product-review-stars input:focus-visible + span {
+  opacity: 1;
+}
+
+#product-review-comment {
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid rgba(61, 48, 41, 0.2);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--dark-brown);
+  font: inherit;
+  resize: vertical;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 body.product-detail-open {
   overflow: hidden;
 }

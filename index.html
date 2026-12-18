@@ -137,8 +137,8 @@
       <div class="hero-visual">
         <div class="hero-image-frame">
           <img
-            src="https://thumbs.dreamstime.com/z/artist-creating-beatiful-art-objects-kolkata-india-november-indian-craftswoman-paints-colorful-handicraft-items-sale-63673310.jpg?ct=jpeg"
-            alt="Indian craftswoman painting colorful handmade craft items in Kolkata"
+            src="images/handicrafts-hero.jpg"
+            alt="Artisan workshop display with woven baskets, wooden tools, and colorful handmade crafts"
             data-fallback-src="https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&amp;fit=crop&amp;w=800&amp;q=85"
             onerror="this.onerror=null; this.src=this.dataset.fallbackSrc"
           />
@@ -455,6 +455,28 @@
       <p id="product-detail-artisan" class="product-artisan" hidden></p>
       <p id="product-detail-origin" class="product-origin" hidden></p>
       <p id="product-detail-price" class="product-price"></p>
+      <section class="product-reviews" aria-labelledby="product-review-heading">
+        <h3 id="product-review-heading" data-i18n="product.reviewHeading">Customer review</h3>
+        <p id="product-detail-rating-summary" class="product-rating-summary" aria-live="polite"></p>
+        <ul id="product-review-list" class="product-review-list" aria-live="polite"></ul>
+        <p id="product-review-status" class="product-review-status" role="status" aria-live="polite"></p>
+        <button type="button" id="product-rate-button" class="btn btn-secondary" data-i18n="product.rate">Rate Product</button>
+        <form id="product-review-form" hidden>
+          <fieldset class="product-review-rating-fieldset">
+            <legend data-i18n="product.reviewRating">Your rating</legend>
+            <div class="product-review-stars" role="radiogroup" aria-label="Choose a rating from 1 to 5 stars">
+              <label><input type="radio" name="product-review-rating" value="1" required /><span aria-hidden="true">★</span><span class="sr-only">1 star</span></label>
+              <label><input type="radio" name="product-review-rating" value="2" required /><span aria-hidden="true">★</span><span class="sr-only">2 stars</span></label>
+              <label><input type="radio" name="product-review-rating" value="3" required /><span aria-hidden="true">★</span><span class="sr-only">3 stars</span></label>
+              <label><input type="radio" name="product-review-rating" value="4" required /><span aria-hidden="true">★</span><span class="sr-only">4 stars</span></label>
+              <label><input type="radio" name="product-review-rating" value="5" required /><span aria-hidden="true">★</span><span class="sr-only">5 stars</span></label>
+            </div>
+          </fieldset>
+          <label for="product-review-comment" data-i18n="product.reviewComment">Comment (optional)</label>
+          <textarea id="product-review-comment" maxlength="1000" data-i18n-placeholder="product.reviewCommentPlaceholder" placeholder="Share a little about your experience"></textarea>
+          <button type="submit" class="btn btn-primary" data-i18n="product.reviewSubmit">Submit rating</button>
+        </form>
+      </section>
       <div id="product-detail-quantity" class="quantity-control product-detail-quantity-control" role="group">
         <button type="button" class="quantity-stepper-button" data-quantity-decrease aria-label="Decrease quantity">−</button>
         <input class="quantity-value" type="number" min="1" step="1" value="1" aria-label="Quantity" />

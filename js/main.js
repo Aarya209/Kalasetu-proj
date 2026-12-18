@@ -92,6 +92,25 @@ document.addEventListener("DOMContentLoaded", () => {
       "product.buy": "Buy Now",
       "product.added": "Added!",
       "product.addedToCart": "Added to Cart",
+      "product.ratingNone": "No ratings yet",
+      "product.reviewCommentsEmpty": "No written comments yet.",
+      "product.ratingSummary": "★ {average} / 5 · {count} reviews",
+      "product.ratingOneReview": "★ {average} / 5 · 1 review",
+      "product.ratingLoading": "Loading ratings...",
+      "product.ratingUnavailable": "Ratings unavailable.",
+      "product.reviewHeading": "Customer review",
+      "product.rate": "Rate Product",
+      "product.reviewRating": "Your rating",
+      "product.reviewComment": "Comment (optional)",
+      "product.reviewCommentPlaceholder": "Share a little about your experience",
+      "product.reviewSubmit": "Submit rating",
+      "product.reviewSaving": "Saving your rating...",
+      "product.reviewSaved": "Your rating has been saved.",
+      "product.reviewFailed": "Could not save your rating. Please try again.",
+      "product.reviewChecking": "Checking purchase...",
+      "product.reviewSignIn": "Sign in to rate a product you purchased.",
+      "product.reviewVerifiedOnly": "Only customers with a completed purchase can rate this product.",
+      "product.reviewSelectRating": "Choose a rating from 1 to 5 stars.",
       "quantity.label": "Quantity",
       "quantity.decrease": "Decrease quantity",
       "quantity.increase": "Increase quantity",
@@ -118,6 +137,9 @@ document.addEventListener("DOMContentLoaded", () => {
       "artisan.productDeleted": "{title} was deleted.",
       "artisan.deleteDenied": "This product does not belong to your account or is no longer available.",
       "artisan.deleteFailed": "Could not delete this product. Please try again.",
+      "artisan.deletePermissionDenied": "Supabase denied deletion. Check product ownership and the products DELETE RLS policy.",
+      "artisan.deleteHasOrders": "This product cannot be deleted because existing order items reference it.",
+      "artisan.deleteFailedWithReason": "Could not delete this product: {reason}",
       "artisan.productPlaceholder": "Product name (e.g., Hand-Painted Terracotta Planter)",
       "artisan.namePlaceholder": "Your name & region (e.g., Meera Devi, Kutch)",
       "artisan.originPlaceholder": "e.g., Hand-thrown in Khurja using river clay",
@@ -1015,7 +1037,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const supabaseClient = window.supabaseClient || null;
   const PRODUCTS_TABLE = "products";
+  const REVIEWS_TABLE = "product_reviews";
   const IMAGES_BUCKET = "craft-images";
+  const productReviewStats = new Map();
+  const productReviewsByProduct = new Map();
+  let reviewStatsLoaded = false;
+  let reviewStatsUnavailable = false;
   const authScreen = document.querySelector("#auth-screen");
   const authForm = document.querySelector("#auth-form");
   const authEmail = document.querySelector("#auth-email");
@@ -1036,6 +1063,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentAuthUser = null;
   let refreshArtisanDashboard = () => {};
   let clearArtisanDashboard = () => {};
+  let refreshCurrentProductReviewEligibility = () => {};
   applyLanguage(currentLanguage);
 
   function getAuthRole(user) {
@@ -1107,6 +1135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       clearArtisanDashboard();
     }
+    refreshCurrentProductReviewEligibility();
   }
 
   function setAuthMode(mode) {
@@ -1630,6 +1659,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!supabaseClient) {
       throw new Error("Supabase is not configured. Please try again later.");
     }
+    if (!currentAuthUser) {
+      throw new Error("Sign in before placing an order.");
+    }
     if (!Array.isArray(itemsToOrder) || itemsToOrder.length === 0) {
       throw new Error("There are no items to order.");
     }
@@ -1653,6 +1685,8 @@ document.addEventListener("DOMContentLoaded", () => {
       .from("orders")
       .insert({
         id: orderId,
+        customer_id: currentAuthUser.id,
+        order_status: "pending",
         customer_name: checkoutData.customerName,
         customer_phone: checkoutData.customerPhone,
         customer_email: checkoutData.customerEmail || null,
@@ -1800,10 +1834,264 @@ document.addEventListener("DOMContentLoaded", () => {
   const detailAddButton = document.querySelector("#product-detail-add");
   const detailBuyNowButton = document.querySelector("#product-detail-buy-now");
   const detailCloseButton = document.querySelector(".product-detail-close");
+  const detailRatingSummary = document.querySelector("#product-detail-rating-summary");
+  const detailReviewList = document.querySelector("#product-review-list");
+  const detailRateButton = document.querySelector("#product-rate-button");
+  const detailReviewForm = document.querySelector("#product-review-form");
+  const detailReviewStatus = document.querySelector("#product-review-status");
+  const detailReviewComment = document.querySelector("#product-review-comment");
   const angleButtons = document.querySelectorAll(".angle-btn");
   let selectedProduct = null;
+  let reviewEligibilityRequest = 0;
+  let productReviewsRequest = 0;
   let detailReturnFocus = null;
   const dynamicProductDetails = new WeakMap();
+
+  function renderProductRatingSummary(element, productId) {
+    if (!element) {
+      return;
+    }
+    if (productId === undefined || productId === null || productId === "") {
+      setLocalizedText(element, "product.ratingUnavailable");
+      return;
+    }
+    const stats = productReviewStats.get(String(productId));
+    if (reviewStatsUnavailable) {
+      setLocalizedText(element, "product.ratingUnavailable");
+    } else if (!reviewStatsLoaded) {
+      setLocalizedText(element, "product.ratingLoading");
+    } else if (!stats || stats.count === 0) {
+      setLocalizedText(element, "product.ratingNone");
+    } else {
+      setLocalizedText(
+        element,
+        stats.count === 1 ? "product.ratingOneReview" : "product.ratingSummary",
+        { average: stats.average.toFixed(1), count: stats.count }
+      );
+    }
+  }
+
+  function refreshProductRatingSummaries() {
+    document.querySelectorAll(".product-rating-summary").forEach((element) => {
+      renderProductRatingSummary(element, element.dataset.productId);
+    });
+    if (selectedProduct) {
+      renderProductRatingSummary(detailRatingSummary, selectedProduct.id);
+    }
+  }
+
+  function renderProductComments(reviews) {
+    if (!detailReviewList) {
+      return;
+    }
+
+    detailReviewList.replaceChildren();
+    const commentedReviews = reviews.filter((review) =>
+      typeof review.comment === "string" && review.comment.trim()
+    );
+    if (commentedReviews.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "product-review-empty";
+      empty.textContent = t("product.reviewCommentsEmpty");
+      detailReviewList.append(empty);
+      return;
+    }
+
+    commentedReviews.forEach((review) => {
+      const item = document.createElement("li");
+      item.className = "product-review-item";
+      const rating = document.createElement("strong");
+      rating.className = "product-review-item-rating";
+      rating.textContent = `★ ${review.rating} / 5`;
+      const comment = document.createElement("p");
+      comment.textContent = review.comment.trim();
+      item.append(rating, comment);
+      detailReviewList.append(item);
+    });
+  }
+
+  function summarizeProductReviews(reviews) {
+    const validReviews = reviews.filter((review) => {
+      const rating = Number(review.rating);
+      return Number.isInteger(rating) && rating >= 1 && rating <= 5;
+    });
+    const total = validReviews.reduce((sum, review) => sum + Number(review.rating), 0);
+    return {
+      average: validReviews.length ? total / validReviews.length : 0,
+      count: validReviews.length,
+    };
+  }
+
+  async function fetchProductReviewRows(productId) {
+    const reviews = [];
+    const pageSize = 1000;
+    let offset = 0;
+    while (true) {
+      let query = supabaseClient
+        .from(REVIEWS_TABLE)
+        .select(productId === undefined ? "product_id, rating, comment, created_at" : "rating, comment, created_at");
+      if (productId !== undefined) {
+        query = query.eq("product_id", productId);
+      }
+
+      const { data, error } = await query
+        .order("created_at", { ascending: false })
+        .range(offset, offset + pageSize - 1);
+      if (error) {
+        throw error;
+      }
+
+      if (Array.isArray(data)) {
+        reviews.push(...data);
+      }
+      if (!Array.isArray(data) || data.length < pageSize) {
+        return reviews;
+      }
+      offset += pageSize;
+    }
+  }
+
+  async function loadProductReviewStats() {
+    if (!supabaseClient) {
+      reviewStatsUnavailable = true;
+      refreshProductRatingSummaries();
+      return;
+    }
+
+    try {
+      productReviewStats.clear();
+      productReviewsByProduct.clear();
+      const reviews = await fetchProductReviewRows();
+      reviews.forEach((review) => {
+        const key = String(review.product_id);
+        const productReviews = productReviewsByProduct.get(key) || [];
+        productReviews.push(review);
+        productReviewsByProduct.set(key, productReviews);
+      });
+
+      productReviewsByProduct.forEach((reviews, productId) => {
+        productReviewStats.set(productId, summarizeProductReviews(reviews));
+      });
+      reviewStatsLoaded = true;
+      reviewStatsUnavailable = false;
+      refreshProductRatingSummaries();
+      if (selectedProduct) {
+        renderProductComments(productReviewsByProduct.get(String(selectedProduct.id)) || []);
+      }
+    } catch (error) {
+      if (!reviewStatsLoaded) {
+        reviewStatsUnavailable = true;
+      }
+      console.error("Could not load KalaSetu product ratings.", error);
+      refreshProductRatingSummaries();
+    }
+  }
+
+  async function loadProductReviews(productId) {
+    if (!supabaseClient || productId === undefined || productId === null) {
+      return;
+    }
+
+    const requestId = ++productReviewsRequest;
+    try {
+      const reviews = await fetchProductReviewRows(productId);
+      productReviewsByProduct.set(String(productId), reviews);
+      productReviewStats.set(String(productId), summarizeProductReviews(reviews));
+      reviewStatsLoaded = true;
+      reviewStatsUnavailable = false;
+      if (requestId === productReviewsRequest && String(selectedProduct?.id) === String(productId)) {
+        renderProductRatingSummary(detailRatingSummary, productId);
+        renderProductComments(reviews);
+      }
+      refreshProductRatingSummaries();
+    } catch (error) {
+      if (requestId !== productReviewsRequest) {
+        return;
+      }
+      reviewStatsUnavailable = true;
+      console.error("Could not load product reviews.", error);
+      renderProductRatingSummary(detailRatingSummary, productId);
+      if (detailReviewList) {
+        detailReviewList.replaceChildren();
+      }
+      refreshProductRatingSummaries();
+    }
+  }
+
+  async function updateProductReviewEligibility(product) {
+    const requestId = ++reviewEligibilityRequest;
+    if (detailReviewForm) {
+      detailReviewForm.hidden = true;
+      detailReviewForm.reset();
+    }
+    if (detailRateButton) {
+      detailRateButton.hidden = true;
+    }
+    if (!product?.id) {
+      setLocalizedText(detailReviewStatus, "product.ratingUnavailable");
+      return;
+    }
+    if (!currentAuthUser) {
+      setLocalizedText(detailReviewStatus, "product.reviewSignIn");
+      return;
+    }
+    if (!supabaseClient) {
+      setLocalizedText(detailReviewStatus, "product.ratingUnavailable");
+      return;
+    }
+
+    setLocalizedText(detailReviewStatus, "product.reviewChecking");
+    try {
+      const { data, error } = await supabaseClient.rpc("has_completed_purchase", {
+        p_product_id: String(product.id),
+      });
+      if (error) {
+        throw error;
+      }
+      if (requestId !== reviewEligibilityRequest || selectedProduct?.id !== product.id) {
+        return;
+      }
+      if (data !== true) {
+        setLocalizedText(detailReviewStatus, "product.reviewVerifiedOnly");
+        return;
+      }
+
+      const { data: existingReviewRows, error: existingReviewError } = await supabaseClient
+        .rpc("get_my_product_review", { p_product_id: String(product.id) });
+      if (existingReviewError) {
+        throw existingReviewError;
+      }
+      if (requestId !== reviewEligibilityRequest || selectedProduct?.id !== product.id) {
+        return;
+      }
+      const existingReview = Array.isArray(existingReviewRows) ? existingReviewRows[0] : null;
+      const existingRating = detailReviewForm?.querySelector(`input[name="product-review-rating"][value="${existingReview?.rating || ""}"]`);
+      if (existingRating) {
+        existingRating.checked = true;
+      }
+      if (detailReviewComment) {
+        detailReviewComment.value = existingReview?.comment || "";
+      }
+      if (detailReviewForm) {
+        detailReviewForm.hidden = true;
+      }
+      if (detailRateButton) {
+        detailRateButton.hidden = false;
+      }
+      setPlainText(detailReviewStatus, "");
+    } catch (error) {
+      if (requestId !== reviewEligibilityRequest) {
+        return;
+      }
+      console.error("Could not verify the customer's completed purchase.", error);
+      setPlainText(detailReviewStatus, error?.message || t("product.reviewFailed"));
+    }
+  }
+  refreshCurrentProductReviewEligibility = () => {
+    if (detailModal?.open && selectedProduct) {
+      updateProductReviewEligibility(selectedProduct);
+    }
+  };
 
   function showProductAngle(angle) {
     if (!selectedProduct || !detailImage) {
@@ -1840,6 +2128,11 @@ document.addEventListener("DOMContentLoaded", () => {
     detailOrigin.textContent = product.origin || "";
     detailOrigin.hidden = !product.origin;
     detailPrice.textContent = `₹${Number(product.price || 0).toLocaleString("en-IN")}`;
+    renderProductRatingSummary(detailRatingSummary, product.id);
+    renderProductComments(productReviewsByProduct.get(String(product.id)) || []);
+    loadProductReviews(product.id);
+    setLocalizedText(detailReviewStatus, "product.reviewChecking");
+    updateProductReviewEligibility(product);
     if (detailQuantityControl) {
       const quantityInput = detailQuantityControl.querySelector(".quantity-value");
       if (quantityInput) quantityInput.value = "1";
@@ -1879,6 +2172,64 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   detailCloseButton?.addEventListener("click", () => detailModal.close());
+  detailRateButton?.addEventListener("click", () => {
+    if (!selectedProduct || !currentAuthUser || detailReviewForm?.hidden !== true) {
+      return;
+    }
+    detailRateButton.hidden = true;
+    detailReviewForm.hidden = false;
+    detailReviewForm.querySelector('input[name="product-review-rating"]')?.focus();
+  });
+  detailReviewForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!selectedProduct?.id || !currentAuthUser || !supabaseClient) {
+      setLocalizedText(detailReviewStatus, "product.reviewSignIn");
+      return;
+    }
+    if (!detailReviewForm.reportValidity()) {
+      return;
+    }
+
+    const ratingInput = detailReviewForm.querySelector('input[name="product-review-rating"]:checked');
+    const rating = Number(ratingInput?.value);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      setLocalizedText(detailReviewStatus, "product.reviewSelectRating");
+      return;
+    }
+
+    const product = selectedProduct;
+    const user = currentAuthUser;
+    const submitButton = detailReviewForm.querySelector('button[type="submit"]');
+    if (submitButton) {
+      submitButton.disabled = true;
+      setLocalizedText(submitButton, "product.reviewSaving");
+    }
+    setLocalizedText(detailReviewStatus, "product.reviewSaving");
+    try {
+      const { error } = await supabaseClient.rpc("save_product_review", {
+        p_product_id: String(product.id),
+        p_rating: rating,
+        p_comment: detailReviewComment?.value.trim() || null,
+      });
+      if (error) {
+        throw error;
+      }
+      if (selectedProduct?.id === product.id && currentAuthUser?.id === user.id) {
+        setLocalizedText(detailReviewStatus, "product.reviewSaved");
+      }
+      await loadProductReviews(product.id);
+    } catch (error) {
+      console.error("Could not save the customer's product rating.", error);
+      if (selectedProduct?.id === product.id) {
+        setPlainText(detailReviewStatus, error?.message || t("product.reviewFailed"));
+      }
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        setLocalizedText(submitButton, "product.reviewSubmit");
+      }
+    }
+  });
   bindQuantityControl(detailQuantityControl);
   detailModal?.addEventListener("click", (event) => {
     if (event.target === detailModal) {
@@ -2293,7 +2644,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } catch (error) {
       console.error("Could not delete the artisan's product.", error);
-      setPlainText(artisanProductsStatus, error?.message || t("artisan.deleteFailed"));
+      if (String(error?.code || "") === "23503") {
+        setLocalizedText(artisanProductsStatus, "artisan.deleteHasOrders");
+      } else if (String(error?.code || "") === "42501") {
+        setLocalizedText(artisanProductsStatus, "artisan.deletePermissionDenied");
+      } else if (error?.message) {
+        setLocalizedText(artisanProductsStatus, "artisan.deleteFailedWithReason", {
+          reason: error.message,
+        });
+      } else {
+        setLocalizedText(artisanProductsStatus, "artisan.deleteFailed");
+      }
       button.disabled = false;
     }
   }
@@ -2313,20 +2674,40 @@ document.addEventListener("DOMContentLoaded", () => {
     if (artisanTotalQuantity) artisanTotalQuantity.textContent = "0";
 
     try {
-      const { data, error } = await supabaseClient
-        .from(PRODUCTS_TABLE)
-        .select("*")
-        .eq("artisan_id", userId)
-        .order("created_at", { ascending: false });
+      const ownedRows = [];
+      const pageSize = 1000;
+      let offset = 0;
+      let totalRows = null;
+      while (totalRows === null || offset < totalRows) {
+        const { data, error, count } = await supabaseClient
+          .from(PRODUCTS_TABLE)
+          .select("*", { count: "exact" })
+          .eq("artisan_id", userId)
+          .order("created_at", { ascending: false })
+          .range(offset, offset + pageSize - 1);
 
-      if (error) {
-        throw error;
+        if (error) {
+          throw error;
+        }
+        if (!Array.isArray(data) || data.length === 0) {
+          if (totalRows !== null && offset < totalRows) {
+            throw new Error("Supabase returned fewer artisan products than its exact row count.");
+          }
+          break;
+        }
+
+        ownedRows.push(...data);
+        totalRows = Number.isInteger(count) ? count : null;
+        offset += data.length;
+        if (totalRows === null && data.length < pageSize) {
+          break;
+        }
       }
       if (requestId !== artisanDashboardRequest || currentAuthUser?.id !== userId) {
         return;
       }
 
-      const ownedProducts = (Array.isArray(data) ? data : [])
+      const ownedProducts = ownedRows
         .filter((row) => String(row.artisan_id) === String(userId))
         .map(mapSupabaseProduct);
       const productIds = ownedProducts
@@ -2536,6 +2917,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const title = document.createElement("h3");
     title.textContent = product.title;
 
+    const ratingSummary = document.createElement("p");
+    ratingSummary.className = "product-rating-summary";
+    ratingSummary.dataset.productId = String(product.id ?? "");
+    renderProductRatingSummary(ratingSummary, product.id);
+
     const artisan = document.createElement("p");
     artisan.className = "product-artisan";
     if (product.artisan) {
@@ -2546,9 +2932,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const origin = document.createElement("p");
       origin.className = "product-origin";
       origin.textContent = product.origin;
-      content.append(category, title, artisan, origin);
+      content.append(category, title, ratingSummary, artisan, origin);
     } else {
-      content.append(category, title, artisan);
+      content.append(category, title, ratingSummary, artisan);
     }
 
     const authenticity = document.createElement("details");
@@ -2691,6 +3077,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   loadProductsFromSupabase();
+  loadProductReviewStats();
 
   if (artisanForm) {
     const submitButton = artisanForm.querySelector('button[type="submit"]');
